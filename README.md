@@ -6,20 +6,25 @@ Author: Anurag Paudel  |  **Supervisor:** Dr Bhupendra Acharya  |  Date: 24 Marc
 ## Project Summary
 This project conducts a large-scale passive security analysis of 100,000 web domains sourced from the Tranco top-1M ranking list (ranks 500,000–600,000). It measures the prevalence of missing HTTP security response headers and maps absences to known 2025 web attack techniques, including XS-Leaks, Parser Differentials, Cache Poisoning, and HTTP/2 abuse vectors. All scanning is entirely passive — no payloads are sent and no systems are exploited.
 
-## Repository Structure
 web-security-header-analysis/
-├── README.md
-├── requirements.txt
+│
+├── README.md                  # This file
+├── requirements.txt           # Python dependencies
+│
 ├── data/
-│   └── tranco_500k_600k.csv
+│   └── tranco_500k_600k.csv   # Domain list (Tranco ranks 500k–600k)
+│
 ├── src/
-│   ├── download_tranco.py
-│   ├── scanner.py
-│   ├── scoring.py
-│   └── analysis.py
-└── results/
-    └── scan_results.db
-
+│   ├── download_tranco.py     # Step 1: Download and slice Tranco list
+│   ├── scanner.py             # Step 2: Async HTTP header scanner
+│   ├── scoring.py             # Step 3: Risk scoring model
+│   └── analysis.py            # Step 4: Statistical analysis and charts
+│
+├── results/
+│   └── scan_results.db        # SQLite database (generated after scan)
+│
+└── docs/
+    └── project_report.md      # Full project report
 
 ## Progress
 DONE
