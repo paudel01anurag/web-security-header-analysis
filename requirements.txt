@@ -1,0 +1,4 @@
+aiohttp==3.9.5
+tqdm==4.66.4
+pandas==2.2.2
+matplotlib==3.9.0

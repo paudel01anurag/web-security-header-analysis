@@ -1,0 +1,6 @@
+data/tranco_top1m.zip
+data/top-1m.csv
+results/scan_results.db
+venv/
+__pycache__/
+*.pyc
