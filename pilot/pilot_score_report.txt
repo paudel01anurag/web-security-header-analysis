@@ -1,0 +1,107 @@
+============================================================
+ADVANCED PILOT ANALYSIS - DEEP DIVE
+============================================================
+
+📊 HEADER ADOPTION RATES (Most → Least Common)
+------------------------------------------------------------
+Content-Security-Policy                   13/89 ( 14.6%)
+Strict-Transport-Security                 24/89 ( 27.0%)
+X-Frame-Options                           45/89 ( 50.6%)
+X-Content-Type-Options                    39/89 ( 43.8%)
+Referrer-Policy                           34/89 ( 38.2%)
+Permissions-Policy                        10/89 ( 11.2%)
+Cross-Origin-Resource-Policy               6/89 (  6.7%)
+Cross-Origin-Embedder-Policy               6/89 (  6.7%)
+Cross-Origin-Opener-Policy                23/89 ( 25.8%)
+Cache-Control                             54/89 ( 60.7%)
+
+📈 SCORE DISTRIBUTION BREAKDOWN
+------------------------------------------------------------
+Score  0:  20 sites ( 22.5%) ██████████████████████
+Score  1:  17 sites ( 19.1%) ███████████████████
+Score  2:  10 sites ( 11.2%) ███████████
+Score  3:   6 sites (  6.7%) ██████
+Score  4:   5 sites (  5.6%) █████
+Score  5:  20 sites ( 22.5%) ██████████████████████
+Score  6:   3 sites (  3.4%) ███
+Score  7:   4 sites (  4.5%) ████
+Score  8:   3 sites (  3.4%) ███
+Score  9:   1 sites (  1.1%) █
+
+🔍 WHAT DO THE 'SCORE = 5' SITES HAVE IN COMMON?
+------------------------------------------------------------
+Found 20 sites with exactly 5 headers
+
+Common headers among Score=5 sites:
+  ✓ X-Frame-Options                          (100%)
+  ✓ X-Content-Type-Options                   (95%)
+  ✓ Referrer-Policy                          (90%)
+  ✓ Cross-Origin-Opener-Policy               (80%)
+  ✓ Cache-Control                            (100%)
+
+🏆 TOP PERFORMERS (Score ≥ 7)
+------------------------------------------------------------
+Found 8 high-security sites
+
+Score breakdown:
+  Score 9/10: 1 site(s)
+  Score 8/10: 3 site(s)
+  Score 7/10: 4 site(s)
+
+⚠️  BOTTOM PERFORMERS (Score = 0)
+------------------------------------------------------------
+Found 20 sites with ZERO security headers
+That's 22.5% of all sites analyzed!
+
+🔗 HEADER CO-OCCURRENCE PATTERNS
+------------------------------------------------------------
+(Headers that tend to appear together)
+  • Cross-Origin-Resource-Policy
+    ↔ Cross-Origin-Embedder-Policy
+    Correlation: 1.00
+
+  • Permissions-Policy
+    ↔ Cross-Origin-Resource-Policy
+    Correlation: 0.76
+
+  • Permissions-Policy
+    ↔ Cross-Origin-Embedder-Policy
+    Correlation: 0.76
+
+  • Referrer-Policy
+    ↔ Cross-Origin-Opener-Policy
+    Correlation: 0.75
+
+  • X-Frame-Options
+    ↔ X-Content-Type-Options
+    Correlation: 0.74
+
+
+📚 SECURITY GPA STATISTICS
+------------------------------------------------------------
+Mean GPA:   28.5%
+Median GPA: 20.0%
+Std Dev:    24.8%
+
+📊 LETTER GRADE DISTRIBUTION
+------------------------------------------------------------
+Grade A:   1 sites (  1.1%)
+Grade B:   3 sites (  3.4%)
+Grade C:   4 sites (  4.5%)
+Grade D:   3 sites (  3.4%)
+Grade F:  78 sites ( 87.6%)
+
+============================================================
+KEY INSIGHTS FROM YOUR PILOT DATA
+============================================================
+
+✓ Most adopted header: Cache-Control
+  (60.7% of sites)
+
+✗ Least adopted header: Cross-Origin-Resource-Policy
+  (6.7% of sites)
+
+⚠️  20 sites (22.5%) are completely unprotected
+🏆 8 sites (9.0%) have strong security (7+/10)
+
+============================================================

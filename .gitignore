@@ -1,6 +1,32 @@
-data/tranco_top1m.zip
-data/top-1m.csv
-results/scan_results.db
-venv/
+# Python
 __pycache__/
 *.pyc
+*.pyo
+*.pyd
+.Python
+*.so
+venv/
+.venv/
+env/
+ENV/
+
+# OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# IDE
+.vscode/
+.idea/
+*.code-workspace
+
+# Large data files (if you have massive CSVs)
+# Uncomment these if your CSV files are huge (>100MB)
+# *.csv
+# data/raw/
+
+# Temporary files
+*.tmp
+*.log
+.cache/
