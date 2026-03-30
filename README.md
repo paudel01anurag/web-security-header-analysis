@@ -1,11 +1,11 @@
-# 🛡️ Database Lab: Security Header Analysis (Pilot Study)
-**Course:** Database Management Systems | **Assignment:** Pilot Scoring & Data Visualization
+# 🛡️Multi-Vector Risk Analysis of 100,000 Companies: Vulnerability Overview
+**Course:** Master's Final Project |
 **Focus:** Tranco Top 1M (500k–600k Range) | **Model:** Multi-Vector Risk Assessment
 
 ---
 
 ## 📋 Lab Overview
-This lab processes raw HTTP header scan results for 100,000 domains. It utilizes a **Multi-Vector Risk Model** to calculate a "Security GPA" for each site based on the presence of critical security headers. This current version represents a **Pilot Study** (Proof of Concept) used to validate the database pipeline and scoring logic before scaling to a production-level scan.
+This project processes raw HTTP header scan results for 100,000 domains. It utilizes a **Multi-Vector Risk Model** to calculate a "Security GPA" for each site based on the presence of critical security headers. This current version represents a **Pilot Study** (Proof of Concept) used to validate the database pipeline and scoring logic before scaling to a production-level scan.
 
 ---
 
@@ -65,12 +65,10 @@ python src/download_tranco.py
 # Step 2: Run the scanner — test with 100 domains first
 python src/scanner.py --input data/tranco_500k_600k.csv --limit 100
 
-# Step 3: Score results
+# Step 3: Score results and generate report
 python src/scoring.py
 
-# Step 4: Generate analysis charts
-python src/analysis.py
-```
+#
 
 ## Security Headers Analysed
 
