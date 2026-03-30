@@ -1,59 +1,54 @@
-# Multi-Vector Risk Analysis of 100,000 Companies: Vulnerability Overview
-
-**Master's Project — Informatics (Cybersecurity)**
-**Author:** Anurag Paudel | **Supervisor:** Dr Bhupendra Acharya | **Date:** March 2026
-
----
-
-## Project Summary
-
-This project conducts a large-scale passive security analysis of 100,000 web domains
-sourced from the Tranco top-1M ranking list (ranks 500,000–600,000). It measures the
-prevalence of missing HTTP security response headers and maps absences to known 2025
-web attack techniques including XS-Leaks, Parser Differentials, Cache Poisoning, and
-HTTP/2 abuse vectors. All scanning is entirely passive — no payloads are sent and no
-systems are exploited.
+# 🛡️ Database Lab: Security Header Analysis (Pilot Study)
+**Course:** Database Management Systems | **Assignment:** Pilot Scoring & Data Visualization
+**Focus:** Tranco Top 1M (500k–600k Range) | **Model:** Multi-Vector Risk Assessment
 
 ---
 
-## Repository Structure
-```
-web-security-header-analysis/
-│
-├── README.md                  # This file
-├── requirements.txt           # Python dependencies
-│
+## 📋 Lab Overview
+This lab processes raw HTTP header scan results for 100,000 domains. It utilizes a **Multi-Vector Risk Model** to calculate a "Security GPA" for each site based on the presence of critical security headers. This current version represents a **Pilot Study** (Proof of Concept) used to validate the database pipeline and scoring logic before scaling to a production-level scan.
+
+---
+
+## ✅ Progress Tracking
+
+### **Phase 1: Pilot Study (Current)**
+- [x] Lab environment set up (WSL2 + Python 3.12)
+- [x] Local virtual environment configured inside `/pilot` directory
+- [x] Tranco list segmented (ranks 500,000–600,000)
+- [x] Raw header data collected and stored in `pilot_results.csv`
+- [x] Multi-Vector Risk scoring logic implemented in Python
+- [x] Statistical analysis and 6-chart visualization pipeline completed
+- [x] Automated PDF report generation finalized
+
+### **Phase 2: Production Scale (Upcoming)**
+- [ ] Present Pilot findings for **"Green Signal"** review with professor
+- [ ] Scale pipeline to the full 100,000 domain dataset
+- [ ] Migrate data processing to **SQLite** for high-volume query performance
+- [ ] Perform comparative analysis between the Pilot segment and the full dataset
+- [ ] Final Lab Report and Methodology submission
+
+---
+
+## 📂 Repository Structure
+```text
+PROJECTFILES/
+├── .venv/                       # Global environment (Root)
+├── pilot/                       # ACTIVE: Pilot Study Workspace
+│   ├── venv/                    # Local environment for pilot scripts
+│   ├── visualizations/          # Generated analytical charts (PNG)
+│   ├── pilot_results.csv        # Raw input data (Segmented)
+│   ├── pilot_scored_results.csv # Processed data with GPA scores
+│   ├── pilot_scoring_report.pdf # Final compiled report
+│   ├── pilot_scoring_report.txt # Statistical summary text file
+│   └── pilot_scoring.py         # Main analysis pipeline script
 ├── data/
-│   └── tranco_500k_600k.csv   # Domain list (Tranco ranks 500k–600k)
-│
-├── src/
-│   ├── download_tranco.py     # Step 1: Download and slice Tranco list
-│   ├── scanner.py             # Step 2: Async HTTP header scanner
-│   ├── scoring.py             # Step 3: Risk scoring model
-│   └── analysis.py            # Step 4: Statistical analysis and charts
-│
-├── results/
-│   └── scan_results.db        # SQLite database (generated after scan)
-│
-└── docs/
-    └── project_report.md      # Full project report
-```
+│   └── tranco_500k_600k.csv     # Source domain list
+├── .gitignore                  # Excludes venv/ and pilot_archive/
+├── download_tranco.py           # Data acquisition script
+├── scanner.py                   # Async header collection script
+├── requirements.txt             # Python dependencies
+└── README.md                    # Lab Documentation
 
----
-
-## Progress
-
-- [x] Development environment set up (WSL2 + Python 3.11)
-- [x] Tranco list downloaded and sliced (ranks 500k–600k)
-- [x] Basic scanner prototype written and tested
-- [ ] Full scan of 100,000 domains
-- [ ] Risk scoring model finalized
-- [ ] Statistical analysis and visualizations
-- [ ] Final report written
-
----
-
-## Setup Instructions
 
 ### Prerequisites
 
@@ -61,19 +56,6 @@ web-security-header-analysis/
 - Python 3.11+
 - Git
 
-### Installation
-```bash
-# Clone the repository
-git clone https://github.com/YOURUSERNAME/web-security-header-analysis.git
-cd web-security-header-analysis
-
-# Create and activate virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
-```
 
 ### Running the scanner
 ```bash
@@ -90,38 +72,30 @@ python src/scoring.py
 python src/analysis.py
 ```
 
----
-
 ## Security Headers Analysed
 
-| Header | Attack Mitigated | Risk Weight |
-|---|---|---|
-| Content-Security-Policy | XSS, Parser Differentials | 3 |
-| Strict-Transport-Security | MITM, HTTP/2 abuse | 3 |
-| Cross-Origin-Resource-Policy | XS-Leaks | 3 |
-| Cross-Origin-Embedder-Policy | XS-Leaks | 3 |
-| Cross-Origin-Opener-Policy | XS-Leaks | 3 |
-| X-Frame-Options | Clickjacking | 2 |
-| X-Content-Type-Options | MIME confusion | 2 |
-| Cache-Control | Cache poisoning | 2 |
-| Referrer-Policy | Information leakage | 1 |
-| Permissions-Policy | Feature abuse | 1 |
+| Header | Attack Mitigated | GPA Weight |
+| :--- | :--- | :--- |
+| Content-Security-Policy | XSS, Parser Differentials | 2.0 |
+| Strict-Transport-Security | MITM, Protocol Downgrades | 2.0 |
+| X-Frame-Options | Clickjacking | 1.5 |
+| X-Content-Type-Options | MIME confusion | 1.5 |
+| Permissions-Policy | Feature abuse | 1.5 |
+| Referrer-Policy | Information leakage | 1.0 |
+| Cache-Control | Cache poisoning | 1.0 |
+| Cross-Origin-Resource-Policy | XS-Leaks | 1.0 |
+| Cross-Origin-Embedder-Policy | XS-Leaks | 1.0 |
+| Cross-Origin-Opener-Policy | XS-Leaks | 1.0 |
 
-**Maximum possible risk score: 23** (all headers missing)
-
----
-
-## Attack Technique Mapping
+### Attack Technique Mapping
 
 | Attack Technique | Headers That Mitigate It |
-|---|---|
-| XS-Leaks | CORP, COEP, COOP |
-| Parser Differentials | CSP, X-Content-Type-Options |
-| Cache Poisoning | Cache-Control |
-| MITM / HTTP downgrade | HSTS |
-| Clickjacking | X-Frame-Options |
-
----
+| :--- | :--- |
+| **XS-Leaks** | CORP, COEP, COOP |
+| **Parser Differentials** | CSP, X-Content-Type-Options |
+| **Cache Poisoning** | Cache-Control |
+| **MITM / HTTP downgrade** | Strict-Transport-Security (HSTS) |
+| **Clickjacking** | X-Frame-Options |
 
 ## Ethical Statement
 
@@ -129,8 +103,3 @@ This study is entirely passive. Only publicly available HTTP response headers ar
 collected. No attack payloads are sent, no systems are exploited, and no credentials
 or personal data are accessed. The research complies with responsible disclosure norms.
 
----
-
-## License
-
-For academic research purposes only — [Your University Name], 2026.
