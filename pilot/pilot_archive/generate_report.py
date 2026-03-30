@@ -100,7 +100,7 @@ def generate_professor_report():
         f.write("=" * 70 + "\n")
     
     print("✅ Report successfully saved to: PILOT_REPORT_FOR_PROFESSOR.txt")
-    print(f"✅ File size: {open('PILOT_REPORT_FOR_PROFESSOR.txt').read().__sizeof__()} bytes")
+    print(f"✅ File size: {open('PILOT_REPORT.txt').read().__sizeof__()} bytes")
 
 if __name__ == "__main__":
     generate_professor_report()
