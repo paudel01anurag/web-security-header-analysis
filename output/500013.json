@@ -1,0 +1,16 @@
+{
+    "rank": 500013,
+    "domain": "plainlyfeeds.us",
+    "status": "200",
+    "error": "",
+    "Content-Security-Policy": "Missing",
+    "Strict-Transport-Security": "Missing",
+    "X-Frame-Options": "Present",
+    "X-Content-Type-Options": "Present",
+    "Referrer-Policy": "Present",
+    "Permissions-Policy": "Missing",
+    "Cross-Origin-Resource-Policy": "Missing",
+    "Cross-Origin-Embedder-Policy": "Missing",
+    "Cross-Origin-Opener-Policy": "Present",
+    "Cache-Control": "Present"
+}

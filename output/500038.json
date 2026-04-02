@@ -1,0 +1,16 @@
+{
+    "rank": 500038,
+    "domain": "guilbert.net",
+    "status": "200",
+    "error": "",
+    "Content-Security-Policy": "Missing",
+    "Strict-Transport-Security": "Present",
+    "X-Frame-Options": "Present",
+    "X-Content-Type-Options": "Present",
+    "Referrer-Policy": "Present",
+    "Permissions-Policy": "Present",
+    "Cross-Origin-Resource-Policy": "Missing",
+    "Cross-Origin-Embedder-Policy": "Missing",
+    "Cross-Origin-Opener-Policy": "Missing",
+    "Cache-Control": "Present"
+}

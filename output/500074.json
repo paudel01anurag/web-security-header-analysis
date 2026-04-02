@@ -1,0 +1,16 @@
+{
+    "rank": 500074,
+    "domain": "myiquaapp.com",
+    "status": "200",
+    "error": "",
+    "Content-Security-Policy": "Present",
+    "Strict-Transport-Security": "Present",
+    "X-Frame-Options": "Present",
+    "X-Content-Type-Options": "Present",
+    "Referrer-Policy": "Present",
+    "Permissions-Policy": "Missing",
+    "Cross-Origin-Resource-Policy": "Missing",
+    "Cross-Origin-Embedder-Policy": "Missing",
+    "Cross-Origin-Opener-Policy": "Missing",
+    "Cache-Control": "Present"
+}
