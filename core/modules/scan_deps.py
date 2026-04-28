@@ -1,308 +1,294 @@
 """
 scan_deps.py
 ------------
-Scans for 3rd party dependencies and supply chain risks:
-- External service dependencies (CDN, Analytics, APIs)
-- JavaScript library identification and CVE checking
-- Subresource integrity (SRI)
-- Third-party tracking/advertising
+PASSIVE third-party / supply-chain dependency analysis.
 
-Returns:
-    dict: {
+Scope: download the home page HTML once, then parse it locally for:
+  * External script/stylesheet/img origins
+  * JavaScript library + version (regex on filenames + globals)
+  * CDN usage
+  * Tracking / analytics / advertising domains
+  * Subresource Integrity (SRI) compliance on external scripts/styles
+
+No paid APIs, no remote CVE lookups (per project_constitution).
+
+Returned schema (stable contract):
+    {
         "domain": str,
-        "external_services": list,
-        "js_libraries": list,
-        "cdns_used": list,
-        "tracking_domains": list,
-        "missing_sri": list,
-        "findings": list,
-        "error": str or None
+        "external_origins": [str, ...],         # unique third-party hostnames
+        "external_origin_count": int,
+        "js_libraries": [{"name": str, "version": str | None}, ...],
+        "cdns_used": [str, ...],
+        "tracking_domains": [str, ...],
+        "external_scripts_total": int,
+        "external_scripts_with_sri": int,
+        "missing_sri_count": int,
+        "findings": [str, ...],
+        "error": str | None,
     }
 """
 
+from __future__ import annotations
+
 import asyncio
-import aiohttp
 import re
-from typing import Dict, List, Optional, Set
+from typing import Dict, List, Optional, Set, Tuple
 from urllib.parse import urlparse
 
+import aiohttp
 
-# Known third-party services and CDNs
-CDN_DOMAINS = {
-    "cloudflare": ["cdn.cloudflare.com", "cdnjs.cloudflare.com"],
-    "cloudfront": ["d111111abcdef8.cloudfront.net"],
-    "akamai": [".akamaized.net", ".akamai.net"],
-    "fastly": ["fastly.net"],
-    "maxcdn": ["maxcdn.com", "netdna.com"],
-    "jsdelivr": ["jsdelivr.net"],
-    "unpkg": ["unpkg.com"],
-    "cdnjs": ["cdnjs.cloudflare.com"],
+
+CDN_DOMAIN_FRAGMENTS = {
+    "Cloudflare":        ["cloudflare.com", "cdnjs.cloudflare.com"],
+    "Cloudfront":        ["cloudfront.net"],
+    "Akamai":            ["akamaized.net", "akamai.net", "akamaihd.net"],
+    "Fastly":            ["fastly.net", "fastlylb.net"],
+    "MaxCDN":            ["maxcdn.com", "netdna-cdn.com"],
+    "jsDelivr":          ["jsdelivr.net"],
+    "unpkg":             ["unpkg.com"],
+    "Google Hosted":     ["ajax.googleapis.com", "fonts.googleapis.com", "fonts.gstatic.com"],
+    "Microsoft AJAX":    ["ajax.aspnetcdn.com"],
+    "BootstrapCDN":      ["bootstrapcdn.com"],
+    "KeyCDN":            ["kxcdn.com"],
+    "Stackpath":         ["stackpathcdn.com"],
 }
 
-# Known tracking/advertising domains
-TRACKING_DOMAINS = {
-    "google-analytics": ["google-analytics.com", "googletagmanager.com"],
-    "facebook": ["facebook.com", "fbcdn.net"],
-    "twitter": ["twitter.com", "twimg.com"],
-    "amplitude": ["amplitude.com"],
-    "segment": ["segment.com"],
-    "hotjar": ["hotjar.com"],
-    "intercom": ["intercom.io"],
+TRACKING_DOMAIN_FRAGMENTS = {
+    "Google Analytics":  ["google-analytics.com", "googletagmanager.com", "analytics.google.com"],
+    "Facebook":          ["facebook.com", "facebook.net", "fbcdn.net", "connect.facebook.net"],
+    "Twitter / X":       ["twitter.com", "twimg.com", "ads-twitter.com"],
+    "LinkedIn":          ["linkedin.com", "licdn.com"],
+    "Hotjar":            ["hotjar.com", "hotjar.io"],
+    "Mixpanel":          ["mixpanel.com"],
+    "Amplitude":         ["amplitude.com"],
+    "Segment":           ["segment.com", "segment.io"],
+    "Intercom":          ["intercom.io", "intercom.com", "intercomcdn.com"],
+    "Hubspot":           ["hs-analytics.net", "hubspot.com", "hsforms.net"],
+    "Adobe":             ["omtrdc.net", "demdex.net"],
+    "Microsoft Clarity": ["clarity.ms"],
+    "Doubleclick":       ["doubleclick.net"],
+    "Yandex Metrica":    ["mc.yandex.ru"],
 }
 
-# Common JavaScript libraries with version patterns
-JS_PATTERNS = {
-    "jQuery": r'jquery[.\-]?(\d+\.\d+\.\d+)?',
-    "Bootstrap": r'bootstrap[.\-]?(\d+\.\d+\.\d+)?',
-    "React": r'react[.\-]?(\d+\.\d+\.\d+)?',
-    "Vue": r'vue[.\-]?(\d+\.\d+\.\d+)?',
-    "Angular": r'angular[.\-]?(\d+\.\d+\.\d+)?',
-    "D3": r'd3[.\-]?(\d+\.\d+\.\d+)?',
-    "Lodash": r'lodash[.\-]?(\d+\.\d+\.\d+)?',
-    "Underscore": r'underscore[.\-]?(\d+\.\d+\.\d+)?',
-}
+# Library-detection regexes applied to <script src=...> filenames.
+JS_LIBRARY_PATTERNS: List[Tuple[str, re.Pattern]] = [
+    ("jQuery",       re.compile(r"jquery[-.]?(\d+\.\d+(?:\.\d+)?)?", re.I)),
+    ("Bootstrap",    re.compile(r"bootstrap[-.]?(\d+\.\d+(?:\.\d+)?)?", re.I)),
+    ("React",        re.compile(r"react[-.]?(\d+\.\d+(?:\.\d+)?)?", re.I)),
+    ("Vue",          re.compile(r"\bvue[-.]?(\d+\.\d+(?:\.\d+)?)?", re.I)),
+    ("Angular",      re.compile(r"angular[-.]?(\d+\.\d+(?:\.\d+)?)?", re.I)),
+    ("D3",           re.compile(r"\bd3[-.]?(\d+\.\d+(?:\.\d+)?)?", re.I)),
+    ("Lodash",       re.compile(r"lodash[-.]?(\d+\.\d+(?:\.\d+)?)?", re.I)),
+    ("Underscore",   re.compile(r"underscore[-.]?(\d+\.\d+(?:\.\d+)?)?", re.I)),
+    ("Moment",       re.compile(r"moment[-.]?(\d+\.\d+(?:\.\d+)?)?", re.I)),
+    ("Chart.js",     re.compile(r"chart[-.]?(\d+\.\d+(?:\.\d+)?)?\.js", re.I)),
+]
+
+# Cheap HTML extraction
+SCRIPT_TAG_RE = re.compile(r"<script\b[^>]*\bsrc=[\"']([^\"']+)[\"'][^>]*>", re.I)
+LINK_TAG_RE = re.compile(r"<link\b[^>]*\bhref=[\"']([^\"']+)[\"'][^>]*>", re.I)
+INTEGRITY_ATTR_RE = re.compile(r"integrity=[\"']", re.I)
 
 
-async def fetch_page_content(domain: str, session: Optional[aiohttp.ClientSession] = None) -> str:
+def _empty_result(domain: str, error: Optional[str]) -> Dict:
+    return {
+        "domain": domain,
+        "external_origins": [],
+        "external_origin_count": 0,
+        "js_libraries": [],
+        "cdns_used": [],
+        "tracking_domains": [],
+        "external_scripts_total": 0,
+        "external_scripts_with_sri": 0,
+        "missing_sri_count": 0,
+        "findings": [],
+        "error": error,
+    }
+
+
+def _is_external(url: str, base_domain: str) -> Tuple[bool, str]:
     """
-    Fetch HTML content of domain.
-    
-    Args:
-        domain: Target domain
-        session: Optional aiohttp session
-        
-    Returns:
-        HTML content as string
+    Returns (is_external, hostname). Treats relative URLs and same-host URLs
+    as internal. Strips port, lowercases.
     """
-    
-    should_close_session = False
-    if session is None:
-        session = aiohttp.ClientSession()
-        should_close_session = True
-    
     try:
-        async with session.get(
-            f"https://{domain}",
-            timeout=aiohttp.ClientTimeout(total=10),
-            ssl=False,
-            headers={"User-Agent": "Mozilla/5.0 (research-scanner/1.0)"}
-        ) as resp:
-            return await resp.text(errors='ignore')
-    
-    except Exception as e:
-        return f"Error fetching {domain}: {str(e)}"
-    
+        parsed = urlparse(url)
+    except Exception:  # noqa: BLE001
+        return False, ""
+    host = (parsed.netloc or "").lower().split(":")[0]
+    if not host:
+        return False, ""
+    base = base_domain.lower()
+    if host == base or host.endswith("." + base):
+        return False, host
+    return True, host
+
+
+def _classify_origin(host: str) -> Tuple[Optional[str], Optional[str]]:
+    """Return (cdn_name, tracker_name) for a given external host."""
+    cdn_name = None
+    tracker_name = None
+    for name, fragments in CDN_DOMAIN_FRAGMENTS.items():
+        if any(frag in host for frag in fragments):
+            cdn_name = name
+            break
+    for name, fragments in TRACKING_DOMAIN_FRAGMENTS.items():
+        if any(frag in host for frag in fragments):
+            tracker_name = name
+            break
+    return cdn_name, tracker_name
+
+
+def parse_html_for_dependencies(domain: str, html: str) -> Dict:
+    """Pure parsing logic; isolated for unit testing."""
+    if not html:
+        return _empty_result(domain, error="empty HTML")
+
+    script_srcs = SCRIPT_TAG_RE.findall(html)
+    link_tags_full = LINK_TAG_RE.findall(html)
+    # Find <script> tags that have integrity= attribute
+    script_tags_with_integrity = re.findall(
+        r"<script\b[^>]*\bintegrity=[\"'][^\"']+[\"'][^>]*\bsrc=[\"']([^\"']+)[\"']"
+        r"|<script\b[^>]*\bsrc=[\"']([^\"']+)[\"'][^>]*\bintegrity=[\"'][^\"']+[\"']",
+        html,
+        flags=re.I,
+    )
+    sri_protected_srcs: Set[str] = set()
+    for a, b in script_tags_with_integrity:
+        sri_protected_srcs.add(a or b)
+
+    external_origins: Set[str] = set()
+    cdns: Set[str] = set()
+    trackers: Set[str] = set()
+    js_libs: Dict[str, Optional[str]] = {}
+    external_scripts_total = 0
+    external_scripts_with_sri = 0
+
+    # Process scripts (count externals + SRI compliance + library detection)
+    for src in script_srcs:
+        is_ext, host = _is_external(src, domain)
+        if not is_ext:
+            continue
+        external_scripts_total += 1
+        external_origins.add(host)
+        if src in sri_protected_srcs:
+            external_scripts_with_sri += 1
+        cdn, tracker = _classify_origin(host)
+        if cdn:
+            cdns.add(cdn)
+        if tracker:
+            trackers.add(tracker)
+        # Library detection on the URL filename
+        for lib_name, pattern in JS_LIBRARY_PATTERNS:
+            m = pattern.search(src)
+            if m:
+                version = m.group(1) if m.lastindex else None
+                # Keep the most-specific version we've seen
+                if lib_name not in js_libs or (version and not js_libs[lib_name]):
+                    js_libs[lib_name] = version
+
+    # Process external link tags (stylesheets, fonts) for origin/tracker info
+    for href in link_tags_full:
+        is_ext, host = _is_external(href, domain)
+        if not is_ext:
+            continue
+        external_origins.add(host)
+        cdn, tracker = _classify_origin(host)
+        if cdn:
+            cdns.add(cdn)
+        if tracker:
+            trackers.add(tracker)
+
+    findings: List[str] = []
+    if trackers:
+        findings.append(f"{len(trackers)} tracking/analytics provider(s) detected")
+    if cdns:
+        findings.append(f"CDN(s) in use: {', '.join(sorted(cdns))}")
+    if external_scripts_total and external_scripts_with_sri < external_scripts_total:
+        missing = external_scripts_total - external_scripts_with_sri
+        findings.append(f"{missing} external script(s) without Subresource Integrity")
+    if js_libs:
+        findings.append(f"{len(js_libs)} known JS libraries identified")
+
+    return {
+        "domain": domain,
+        "external_origins": sorted(external_origins),
+        "external_origin_count": len(external_origins),
+        "js_libraries": [{"name": n, "version": v} for n, v in sorted(js_libs.items())],
+        "cdns_used": sorted(cdns),
+        "tracking_domains": sorted(trackers),
+        "external_scripts_total": external_scripts_total,
+        "external_scripts_with_sri": external_scripts_with_sri,
+        "missing_sri_count": max(0, external_scripts_total - external_scripts_with_sri),
+        "findings": findings,
+        "error": None,
+    }
+
+
+async def _fetch_home_html(
+    session: aiohttp.ClientSession, domain: str, timeout: int = 10
+) -> Tuple[Optional[str], Optional[str]]:
+    """Returns (html, error). Tries https then http."""
+    last_err: Optional[str] = None
+    for scheme in ("https", "http"):
+        try:
+            async with session.get(
+                f"{scheme}://{domain}",
+                timeout=aiohttp.ClientTimeout(total=timeout),
+                ssl=False,
+                allow_redirects=True,
+                headers={"User-Agent": "Mozilla/5.0 (research-scanner/1.0)"},
+            ) as resp:
+                text = await resp.text(errors="ignore")
+                return text, None
+        except (aiohttp.ClientError, asyncio.TimeoutError) as e:
+            last_err = f"{type(e).__name__}: {e}"
+        except Exception as e:  # noqa: BLE001
+            last_err = f"{type(e).__name__}: {e}"
+    return None, last_err or "unknown fetch error"
+
+
+async def scan_dependencies(
+    domain: str,
+    session: Optional[aiohttp.ClientSession] = None,
+    home_html: Optional[str] = None,
+) -> Dict:
+    """
+    Scan a domain for third-party dependencies. If `home_html` is provided
+    (e.g. from the headers/attack-surface vector), no extra HTTP request
+    is made — important when running 5 vectors per domain at scale.
+    """
+    own_session = False
+    if session is None and home_html is None:
+        connector = aiohttp.TCPConnector(ssl=False, limit=10)
+        session = aiohttp.ClientSession(connector=connector)
+        own_session = True
+
+    try:
+        if home_html is None:
+            assert session is not None
+            home_html, fetch_err = await _fetch_home_html(session, domain)
+            if home_html is None:
+                return _empty_result(domain, f"Could not fetch homepage: {fetch_err}")
+
+        return parse_html_for_dependencies(domain, home_html)
     finally:
-        if should_close_session:
+        if own_session and session is not None:
             await session.close()
 
 
-def extract_external_resources(html_content: str) -> Dict:
-    """
-    Extract external resources from HTML.
-    
-    Args:
-        html_content: HTML content
-        
-    Returns:
-        Dictionary with external resources categorized
-    """
-    
-    external_services = {
-        "cdns": [],
-        "tracking": [],
-        "api_calls": [],
-        "scripts": [],
-        "stylesheets": [],
-    }
-    
-    # Extract script src
-    script_pattern = r'<script[^>]+src=["\']([^"\']+)["\']'
-    scripts = re.findall(script_pattern, html_content, re.IGNORECASE)
-    
-    # Extract stylesheet href
-    link_pattern = r'<link[^>]+href=["\']([^"\']+)["\']'
-    stylesheets = re.findall(link_pattern, html_content, re.IGNORECASE)
-    
-    # Extract image src, iframe src
-    resource_pattern = r'(?:src|data-src)=["\']([^"\']+)["\']'
-    all_resources = re.findall(resource_pattern, html_content, re.IGNORECASE)
-    
-    # Categorize resources
-    all_urls = scripts + stylesheets + all_resources
-    
-    for url in all_urls:
-        if not url or url.startswith('/') or url.startswith('#'):
-            continue
-        
-        if url.startswith('http'):
-            domain = urlparse(url).netloc.lower()
-        else:
-            continue
-        
-        # Check against CDNs
-        for cdn_name, cdn_patterns in CDN_DOMAINS.items():
-            if any(pattern in domain for pattern in cdn_patterns):
-                external_services["cdns"].append({"name": cdn_name, "url": url})
-                break
-        
-        # Check against tracking
-        for tracker_name, tracker_patterns in TRACKING_DOMAINS.items():
-            if any(pattern in domain for pattern in tracker_patterns):
-                external_services["tracking"].append({"name": tracker_name, "url": url})
-                break
-        
-        # All external
-        if domain and domain not in [s.get("url", "") for s in external_services["scripts"]]:
-            if url in scripts:
-                external_services["scripts"].append(url)
-            elif url in stylesheets:
-                external_services["stylesheets"].append(url)
-    
-    return external_services
+async def scan_dependencies_batch(
+    domains: List[str], concurrency: int = 50
+) -> List[Dict]:
+    """Concurrent batch helper for standalone use; engine drives concurrency
+    explicitly in the per-domain pipeline."""
+    semaphore = asyncio.Semaphore(concurrency)
+    connector = aiohttp.TCPConnector(ssl=False, limit=concurrency)
 
+    async def bounded(session, d):
+        async with semaphore:
+            return await scan_dependencies(d, session=session)
 
-def detect_js_libraries(html_content: str) -> List[Dict]:
-    """
-    Detect JavaScript libraries in HTML.
-    
-    Args:
-        html_content: HTML content
-        
-    Returns:
-        List of detected libraries with versions
-    """
-    
-    libraries = []
-    
-    for lib_name, pattern in JS_PATTERNS.items():
-        matches = re.finditer(pattern, html_content, re.IGNORECASE)
-        for match in matches:
-            version = match.group(1) if match.lastindex else "Unknown"
-            libraries.append({"name": lib_name, "version": version, "url": match.group(0)})
-    
-    return libraries
-
-
-def check_sri_compliance(html_content: str) -> Dict:
-    """
-    Check for Subresource Integrity (SRI) on external resources.
-    
-    Args:
-        html_content: HTML content
-        
-    Returns:
-        Dictionary with SRI findings
-    """
-    
-    # Find all external script and link tags
-    script_tags = re.findall(r'<script[^>]+src=["\']([^"\']+)["\'][^>]*>', html_content, re.IGNORECASE)
-    link_tags = re.findall(r'<link[^>]+href=["\']([^"\']+)["\'][^>]*>', html_content, re.IGNORECASE)
-    
-    external_count = len([s for s in script_tags if s.startswith('http')])
-    external_count += len([l for l in link_tags if l.startswith('http')])
-    
-    sri_count = len(re.findall(r'integrity=["\']', html_content, re.IGNORECASE))
-    
-    missing_sri = []
-    if external_count > 0 and sri_count == 0:
-        missing_sri.append(f"Found {external_count} external resources without SRI")
-    elif external_count > sri_count:
-        missing_sri.append(f"{external_count - sri_count} external resources missing SRI")
-    
-    return {
-        "total_external": external_count,
-        "with_sri": sri_count,
-        "missing_sri": missing_sri,
-    }
-
-
-def scan_dependencies(domain: str) -> Dict:
-    """
-    Comprehensive 3rd party dependency scan.
-    
-    Args:
-        domain: Target domain
-        
-    Returns:
-        Dictionary with dependency findings.
-    """
-    
-    findings = []
-    
-    try:
-        # Fetch page content
-        loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(loop)
-        
-        try:
-            html_content = loop.run_until_complete(fetch_page_content(domain))
-        finally:
-            loop.close()
-        
-        if not html_content or html_content.startswith("Error"):
-            return {
-                "domain": domain,
-                "external_services": [],
-                "js_libraries": [],
-                "cdns_used": [],
-                "tracking_domains": [],
-                "missing_sri": [],
-                "findings": [html_content],
-                "error": "Could not fetch page content",
-            }
-        
-        # Extract resources
-        resources = extract_external_resources(html_content)
-        js_libs = detect_js_libraries(html_content)
-        sri_check = check_sri_compliance(html_content)
-        
-        # Build findings
-        if resources["tracking"]:
-            findings.append(f"⚠️ {len(resources['tracking'])} tracking services detected")
-        
-        if resources["cdns"]:
-            findings.append(f"CDN usage: {', '.join(set(s.get('name') for s in resources['cdns']))}")
-        
-        if js_libs:
-            findings.append(f"Found {len(js_libs)} JavaScript libraries")
-        
-        if sri_check["missing_sri"]:
-            findings.append("⚠️ SRI not fully implemented: " + "; ".join(sri_check["missing_sri"]))
-        
-        return {
-            "domain": domain,
-            "external_services": resources,
-            "js_libraries": js_libs,
-            "cdns_used": list(set(s.get("name") for s in resources["cdns"])),
-            "tracking_domains": [t.get("name") for t in resources["tracking"]],
-            "missing_sri": sri_check["missing_sri"],
-            "findings": findings,
-            "error": None,
-        }
-    
-    except Exception as e:
-        return {
-            "domain": domain,
-            "external_services": {},
-            "js_libraries": [],
-            "cdns_used": [],
-            "tracking_domains": [],
-            "missing_sri": [],
-            "findings": [f"Error during dependency scan: {str(e)}"],
-            "error": str(e),
-        }
-
-
-def scan_dependencies_batch(domains: List[str]) -> List[Dict]:
-    """
-    Scan multiple domains for 3rd party dependencies.
-    
-    Args:
-        domains: List of target domains
-        
-    Returns:
-        List of scan results
-    """
-    
-    return [scan_dependencies(domain) for domain in domains]
+    async with aiohttp.ClientSession(connector=connector) as session:
+        tasks = [bounded(session, d) for d in domains]
+        return await asyncio.gather(*tasks, return_exceptions=False)

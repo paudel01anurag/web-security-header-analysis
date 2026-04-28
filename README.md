@@ -1,103 +1,248 @@
-# 🛡️Multi-Vector Risk Analysis of 100,000 Companies: Vulnerability Overview
-**Course:** Master's Final Project |
-**Focus:** Tranco Top 1M (500k–600k Range) | **Model:** Multi-Vector Risk Assessment
+# Multi-Vector Risk Analysis of 100,000 Companies: Vulnerability Overview
+
+**Course:** Master's Final Project
+**Dataset:** Tranco Top 1M (subset: ranks 500,000 – 600,000)
+**Model:** Multi-Vector Risk Assessment (CVSS-inspired weighting)
 
 ---
 
-## 📋 Lab Overview
-This project processes raw HTTP header scan results for 100,000 domains. It utilizes a **Multi-Vector Risk Model** to calculate a "Security GPA" for each site based on the presence of critical security headers. This current version represents a **Pilot Study** (Proof of Concept) used to validate the database pipeline and scoring logic before scaling to a production-level scan.
+## Overview
+
+This project conducts a large-scale **passive** security analysis of 100,000
+mid-tier websites. For each domain it evaluates five independent vectors —
+HTTP security headers, DNS / email-authentication posture, SSL/TLS
+certificate health, attack surface (subdomains via Certificate Transparency),
+and third-party dependencies — and produces a composite risk score out of 100.
+
+The pipeline is built for a 100,000-domain run: every domain is fully scanned
+end-to-end then committed to SQLite, so an interrupted run never loses
+progress and can be resumed at any time.
 
 ---
 
-## ✅ Progress Tracking
+## Progress Tracking
 
-### **Phase 1: Pilot Study (Current)**
-- [x] Lab environment set up (WSL2 + Python 3.12)
-- [x] Local virtual environment configured inside `/pilot` directory
-- [x] Tranco list segmented (ranks 500,000–600,000)
-- [x] Raw header data collected and stored in `pilot_results.csv`
-- [x] Multi-Vector Risk scoring logic implemented in Python
-- [x] Statistical analysis and 6-chart visualization pipeline completed
-- [x] Automated PDF report generation finalized
+### Phase 1 — Pilot Study (complete)
+- [x] Lab environment configured (Windows + Python 3.13 / WSL2 + Python 3.12)
+- [x] Tranco list downloaded and sliced (ranks 500k–600k)
+- [x] Pilot run on 100 domains with header-only scanner
+- [x] Multi-Vector Risk model designed and weights justified
+- [x] 6-chart visualization pipeline + automated PDF report
 
-### **Phase 2: Production Scale (Upcoming)**
-- [ ] Present Pilot findings for **"Green Signal"** review with professor
-- [ ] Scale pipeline to the full 100,000 domain dataset
-- [ ] Migrate data processing to **SQLite** for high-volume query performance
-- [ ] Perform comparative analysis between the Pilot segment and the full dataset
-- [ ] Final Lab Report and Methodology submission
+### Phase 2 — Multi-Vector Engine Hardening (complete)
+- [x] Five-vector scanner modules rewritten and stabilized
+- [x] Per-domain pipeline with hard timeouts and resumable SQLite writes
+- [x] Pre-flight validator that exercises every vector against known-good
+      targets before any large run
+- [x] Per-domain JSON exporter and composite multi-vector scorer
+- [x] All active scanning removed (port scans, endpoint probes) — the
+      scanner is now strictly passive in line with the ethical statement
+
+### Phase 3 — Production Run (next)
+- [ ] 100-domain Beta validation on the new engine
+- [ ] Full 100,000-domain scan
+- [ ] Comparative analysis: pilot (header-only) vs full multi-vector
+- [ ] Final lab report and methodology submission
 
 ---
 
-## 📂 Repository Structure
+## Repository Structure
+
 ```text
 PROJECTFILES/
-├── .venv/                       # Global environment (Root)
-├── pilot/                       # ACTIVE: Pilot Study Workspace
-│   ├── venv/                    # Local environment for pilot scripts
-│   ├── visualizations/          # Generated analytical charts (PNG)
-│   ├── pilot_results.csv        # Raw input data (Segmented)
-│   ├── pilot_scored_results.csv # Processed data with GPA scores
-│   ├── pilot_scoring_report.pdf # Final compiled report
-│   ├── pilot_scoring_report.txt # Statistical summary text file
-│   └── pilot_scoring.py         # Main analysis pipeline script
+├── core/                          # Active engines and scoring
+│   ├── scanner_engine.py          # ★ Multi-vector orchestrator (production)
+│   ├── preflight.py               # ★ Run BEFORE any large scan
+│   ├── export_json.py             # SQLite -> per-domain JSON exporter
+│   ├── multi_vector_scorer.py     # Composite risk scoring (5 vectors)
+│   ├── risk_scorer.py             # Pilot scorer (header CSV input)
+│   ├── download_tranco.py         # Download + slice Tranco top-1M
+│   └── modules/                   # The 5 sensors
+│       ├── scan_headers.py        # 1. HTTP security headers + shared homepage fetch
+│       ├── scan_dns.py            # 2. SPF / DMARC / DKIM / DNSSEC
+│       ├── scan_ssl.py            # 3. TLS handshake + cert (parsed via cryptography)
+│       ├── scan_attack_surf.py    # 4. Passive: crt.sh + robots.txt + security.txt
+│       └── scan_deps.py           # 5. Third-party scripts + SRI compliance
 ├── data/
-│   └── tranco_500k_600k.csv     # Source domain list
-├── .gitignore                  # Excludes venv/ and pilot_archive/
-├── download_tranco.py           # Data acquisition script
-├── scanner.py                   # Async header collection script
-├── requirements.txt             # Python dependencies
-└── README.md                    # Lab Documentation
+│   └── tranco_500k_600k.csv       # Source domain list (100k subset)
+├── pilot/                         # Phase-1 audit trail (do not modify)
+│   ├── pilot_results.csv
+│   ├── pilot_scored_results.csv
+│   ├── pilot_scoring.py
+│   ├── pilot_scoring_report.txt
+│   ├── pilot_scoring_report.pdf
+│   └── visualizations/            # 6 PNG charts from the pilot
+├── results/                       # Live SQLite DB and scoring artifacts
+│   ├── scan_results.db            # Multi-vector results
+│   ├── multi_vector_scored.csv    # Per-domain composite + tier
+│   └── multi_vector_summary.json  # Aggregate statistics
+├── output/
+│   └── full/                      # Per-domain JSON exports for spot-checking
+├── project_constitution.md        # Project specification
+├── requirements.txt
+└── README.md
+```
 
+---
+
+## Setup
 
 ### Prerequisites
+- Python **3.11+** (tested on 3.13 on Windows and 3.12 on WSL2 Ubuntu)
+- ~500 MB free disk for the full SQLite database
+- Internet access (DNS, HTTPS, crt.sh)
 
-- Windows 11 with WSL2 (Ubuntu 24.04)
-- Python 3.11+
-- Git
-
-
-### Running the scanner
+### Install
 ```bash
-# Step 1: Download Tranco list
-python src/download_tranco.py
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# Linux / WSL:
+source .venv/bin/activate
 
-# Step 2: Run the scanner — test with 100 domains first
-python src/scanner.py --input data/tranco_500k_600k.csv --limit 100
+pip install -r requirements.txt
+```
 
-# Step 3: Score results and generate report
-python src/scoring.py
+### One-time data prep
+```bash
+python core/download_tranco.py
+```
 
-#
+---
 
-## Security Headers Analysed
+## How to Run a Scan
 
-| Header | Attack Mitigated | GPA Weight |
-| :--- | :--- | :--- |
-| Content-Security-Policy | XSS, Parser Differentials | 2.0 |
-| Strict-Transport-Security | MITM, Protocol Downgrades | 2.0 |
-| X-Frame-Options | Clickjacking | 1.5 |
-| X-Content-Type-Options | MIME confusion | 1.5 |
-| Permissions-Policy | Feature abuse | 1.5 |
-| Referrer-Policy | Information leakage | 1.0 |
-| Cache-Control | Cache poisoning | 1.0 |
-| Cross-Origin-Resource-Policy | XS-Leaks | 1.0 |
-| Cross-Origin-Embedder-Policy | XS-Leaks | 1.0 |
-| Cross-Origin-Opener-Policy | XS-Leaks | 1.0 |
+The launch checklist is **always**: pre-flight → small beta → full run → score → export.
 
-### Attack Technique Mapping
+### 1. Pre-flight (run before every large scan)
+Validates each of the 5 vectors against known-good targets
+(google.com, github.com, cloudflare.com, expired.badssl.com, …) and
+prints a green/red verdict.
 
-| Attack Technique | Headers That Mitigate It |
-| :--- | :--- |
-| **XS-Leaks** | CORP, COEP, COOP |
+```bash
+python core/preflight.py
+```
+
+### 2. Beta scan (100 domains, ~3-5 minutes)
+```bash
+python core/scanner_engine.py --input data/tranco_500k_600k.csv --limit 100
+```
+
+Useful flags:
+- `--concurrency 30` — number of in-flight domains (default 30)
+- `--per-domain-timeout 90` — hard ceiling per domain in seconds
+- `--db results/scan_results.db` — SQLite output path
+
+### 3. Full 100k scan (resumable)
+```bash
+python core/scanner_engine.py --input data/tranco_500k_600k.csv
+```
+
+Safe to Ctrl-C at any time. Resume with:
+```bash
+python core/scanner_engine.py --input data/tranco_500k_600k.csv --resume
+```
+
+### 4. Compute composite risk scores
+```bash
+python core/multi_vector_scorer.py
+```
+
+Writes `results/multi_vector_scored.csv` (one row per domain) and
+`results/multi_vector_summary.json` (aggregate stats).
+
+### 5. Export per-domain JSON for spot-checking / presentation
+```bash
+# Sample of 25 from the latest run
+python core/export_json.py --sample 25
+
+# Specific domain(s)
+python core/export_json.py --domain google.com --domain github.com
+
+# Everything that's been scanned
+python core/export_json.py
+```
+
+Files land in `output/full/<rank>_<domain>.json`.
+
+---
+
+## How to Inspect Results
+
+Three layers, easiest to most powerful:
+
+| Layer | Path | Best for |
+|---|---|---|
+| Per-domain JSON | `output/full/*.json` | Spot-checking one site, presentation |
+| Run-level CSV | `results/multi_vector_scored.csv` | Sorting, ranking, charts |
+| Raw SQLite DB | `results/scan_results.db` | Ad-hoc SQL queries |
+
+The database has these tables:
+
+- `scan_progress` — one row per domain (`status` = completed / timeout / error)
+- `headers_scans`, `dns_scans`, `ssl_scans`, `attack_surface_scans`,
+  `dependencies_scans` — one row per domain per vector
+- `scan_errors` — every per-vector failure with class + message
+
+Open with [DB Browser for SQLite](https://sqlitebrowser.org/) for a GUI,
+or via `sqlite3 results/scan_results.db` from the CLI.
+
+---
+
+## Multi-Vector Risk Model
+
+### Vector weights
+| Vector | Weight | Rationale |
+|---|---|---|
+| HTTP Headers | 0.30 | Direct exploit vectors (XSS, clickjacking, MITM) |
+| SSL / TLS    | 0.25 | MITM, expired certs, weak ciphers |
+| DNS          | 0.20 | Email spoofing, DNS hijacking |
+| Dependencies | 0.15 | Supply-chain risk, tracking |
+| Attack Surface | 0.10 | Informational (passive recon only) |
+
+Composite risk ∈ [0, 100] (higher = more risk). Tiers:
+**Elite** < 20 · **Proactive** < 40 · **Basic** < 60 · **At Risk** < 80 · **Critical** ≥ 80.
+
+### Security headers analysed
+| Header | Attack Mitigated | Severity |
+|---|---|---|
+| Content-Security-Policy       | XSS, parser differentials      | Critical (2.0) |
+| Strict-Transport-Security     | MITM, protocol downgrade       | Critical (2.0) |
+| X-Frame-Options               | Clickjacking                   | High (1.5) |
+| X-Content-Type-Options        | MIME confusion                 | High (1.5) |
+| Permissions-Policy            | Feature abuse                  | High (1.5) |
+| Referrer-Policy               | Information leakage            | Medium (1.0) |
+| Cache-Control                 | Cache poisoning                | Medium (1.0) |
+| Cross-Origin-Resource-Policy  | XS-Leaks                       | Medium (1.0) |
+| Cross-Origin-Embedder-Policy  | XS-Leaks                       | Medium (1.0) |
+| Cross-Origin-Opener-Policy   | XS-Leaks                       | Medium (1.0) |
+
+### Attack-technique mapping
+| Attack Technique | Headers / Controls That Mitigate It |
+|---|---|
+| **XS-Leaks**             | CORP, COEP, COOP |
 | **Parser Differentials** | CSP, X-Content-Type-Options |
-| **Cache Poisoning** | Cache-Control |
-| **MITM / HTTP downgrade** | Strict-Transport-Security (HSTS) |
-| **Clickjacking** | X-Frame-Options |
+| **Cache Poisoning**      | Cache-Control |
+| **MITM / HTTP downgrade**| HSTS |
+| **Clickjacking**         | X-Frame-Options |
+| **Email spoofing**       | SPF, DKIM, DMARC |
+| **DNS spoofing**         | DNSSEC |
+
+---
 
 ## Ethical Statement
 
-This study is entirely passive. Only publicly available HTTP response headers are
-collected. No attack payloads are sent, no systems are exploited, and no credentials
-or personal data are accessed. The research complies with responsible disclosure norms.
+This study is **entirely passive**. Only publicly available HTTP response
+headers, DNS records, the public TLS handshake, public Certificate
+Transparency log entries (crt.sh), and standard published files
+(`/robots.txt`, `/.well-known/security.txt`) are collected.
 
+**No payloads are sent, no systems are exploited, no credentials or personal
+data are accessed**, and no port scanning or vulnerable-endpoint probing is
+performed. The research complies with responsible-disclosure norms.
+
+---
+
+## License
+
+For academic research purposes only.

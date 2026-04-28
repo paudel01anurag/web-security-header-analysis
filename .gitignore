@@ -30,3 +30,10 @@ Thumbs.db
 *.tmp
 *.log
 .cache/
+
+# Runtime scan artifacts (generated)
+results/
+output/full/
+
+# Local virtual env variants
+.venv_wsl/
