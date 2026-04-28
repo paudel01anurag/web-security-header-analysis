@@ -1,0 +1,11 @@
+rank,domain,score_headers,score_dns,score_ssl,score_deps,score_attack,composite_risk,security_gpa,tier
+500007,8463.uno,100.0,100.0,100.0,50.0,30.0,85.5,14.5,Critical
+500008,centric.net,100.0,60.0,0.0,1.5,59.5,48.17,51.83,Basic
+500002,sgmw.com.cn,100.0,70.0,0.0,0.0,30.0,47.0,53.0,Basic
+500006,dmgamestudio.com,100.0,75.0,0.0,0.0,20.0,47.0,53.0,Basic
+500003,mvp.studio,100.0,60.0,0.0,3.0,36.0,46.05,53.95,Basic
+500009,icbl.org,77.78,75.0,0.0,14.0,2.0,40.63,59.37,Basic
+500000,neatjournals.us,55.56,100.0,0.0,1.5,20.5,38.94,61.06,Proactive
+500004,spinbrit360.co.uk,55.56,100.0,0.0,1.5,20.5,38.94,61.06,Proactive
+500001,harborgames.ca,55.56,100.0,0.0,1.5,0.5,36.94,63.06,Proactive
+500005,institutounibanco.org.br,11.11,40.0,0.0,20.0,50.0,19.33,80.67,Elite

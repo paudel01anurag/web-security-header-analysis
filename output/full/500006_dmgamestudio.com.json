@@ -1,0 +1,136 @@
+{
+  "domain": "dmgamestudio.com",
+  "rank": 500006,
+  "scan_status": "completed",
+  "started_at": "2026-04-28 02:59:20",
+  "finished_at": "2026-04-28 02:59:20",
+  "duration_s": 16.760414899999887,
+  "headers_scan": {
+    "status": 200,
+    "final_url": "https://dmgamestudio.com",
+    "headers_found": {},
+    "headers_missing": [
+      "Content-Security-Policy",
+      "Strict-Transport-Security",
+      "X-Frame-Options",
+      "X-Content-Type-Options",
+      "Referrer-Policy",
+      "Permissions-Policy",
+      "Cross-Origin-Resource-Policy",
+      "Cross-Origin-Embedder-Policy",
+      "Cross-Origin-Opener-Policy",
+      "Cache-Control"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:20"
+  },
+  "dns_scan": {
+    "dns_records": {
+      "A": [
+        "178.63.101.234"
+      ],
+      "MX": [
+        "1 dmgamestudio.com."
+      ],
+      "NS": [
+        "dns107.ovh.net.",
+        "ns107.ovh.net."
+      ],
+      "TXT": [
+        "\"1|www.dmgamestudio.com\"",
+        "\"v=spf1 a ip4:178.63.101.234 ip6:2a01:4f8:121:50f6::2 ~all\""
+      ]
+    },
+    "spf_configured": 1,
+    "spf_record": "v=spf1 a ip4:178.63.101.234 ip6:2a01:4f8:121:50f6::2 ~all",
+    "dmarc_configured": 0,
+    "dmarc_policy": null,
+    "dkim_configured": 0,
+    "dkim_selectors_found": [],
+    "dnssec_enabled": 0,
+    "mx_count": 1,
+    "ns_count": 2,
+    "findings": [
+      "SPF record present",
+      "Missing DMARC \u2014 no email policy enforcement",
+      "DKIM not detected on common selectors",
+      "DNSSEC not enabled \u2014 DNS spoofing risk"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:20"
+  },
+  "ssl_scan": {
+    "certificate": {
+      "subject_cn": "dmgamestudio.com",
+      "issuer_cn": "R12",
+      "issuer_org": "Let's Encrypt",
+      "valid_from": "2026-03-03T10:19:29+00:00",
+      "valid_until": "2026-06-01T10:19:28+00:00",
+      "days_until_expiry": 34,
+      "is_expired": false,
+      "is_self_signed": false,
+      "san": [
+        "config.dmgamestudio.com",
+        "dmgamestudio.com",
+        "files.dmgamestudio.com",
+        "forum.dmgamestudio.com",
+        "ftmmorpg.dmgamestudio.com",
+        "ftvk.dmgamestudio.com",
+        "omegavk.dmgamestudio.com",
+        "ov.dmgamestudio.com",
+        "steffen-haschler.de",
+        "travel.dmgamestudio.com",
+        "www.dmgamestudio.com",
+        "www.steffen-haschler.de"
+      ],
+      "serial_number": "53b3bda1341ed16d1d8ffe129d690822f6e",
+      "signature_algorithm": "sha256"
+    },
+    "protocol_negotiated": "TLSv1.3",
+    "cipher_suite": "TLS_AES_256_GCM_SHA384",
+    "cipher_bits": 256,
+    "tls_versions_supported": [
+      "TLSv1.3",
+      "TLSv1.2"
+    ],
+    "weaknesses": [],
+    "findings": [
+      "Certificate passes strict verification",
+      "Negotiated TLSv1.3 with cipher TLS_AES_256_GCM_SHA384",
+      "Server accepts: TLSv1.3, TLSv1.2",
+      "Certificate valid until 2026-06-01"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:20"
+  },
+  "attack_surface_scan": {
+    "subdomains": [],
+    "subdomain_count": 0,
+    "web_server": "Apache",
+    "technologies": [],
+    "cms_detected": [],
+    "robots_txt_present": 1,
+    "robots_txt_size": 6161,
+    "security_txt_present": 0,
+    "powered_by": null,
+    "findings": [
+      "Publishes robots.txt; no security.txt"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:20"
+  },
+  "dependencies_scan": {
+    "external_origins": [],
+    "external_origin_count": 0,
+    "js_libraries": [],
+    "cdns_used": [],
+    "tracking_domains": [],
+    "external_scripts_total": 0,
+    "external_scripts_with_sri": 0,
+    "missing_sri_count": 0,
+    "findings": [],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:20"
+  },
+  "errors_logged": []
+}

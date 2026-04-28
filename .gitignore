@@ -32,8 +32,7 @@ Thumbs.db
 .cache/
 
 # Runtime scan artifacts (generated)
-results/
-output/full/
+# results/ and output/full are intentionally tracked for academic review.
 
 # Local virtual env variants
 .venv_wsl/

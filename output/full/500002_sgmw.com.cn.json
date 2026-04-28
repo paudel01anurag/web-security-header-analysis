@@ -1,0 +1,118 @@
+{
+  "domain": "sgmw.com.cn",
+  "rank": 500002,
+  "scan_status": "completed",
+  "started_at": "2026-04-28 02:59:19",
+  "finished_at": "2026-04-28 02:59:19",
+  "duration_s": 18.34295310000016,
+  "headers_scan": {
+    "status": 200,
+    "final_url": "https://sgmw.com.cn",
+    "headers_found": {},
+    "headers_missing": [
+      "Content-Security-Policy",
+      "Strict-Transport-Security",
+      "X-Frame-Options",
+      "X-Content-Type-Options",
+      "Referrer-Policy",
+      "Permissions-Policy",
+      "Cross-Origin-Resource-Policy",
+      "Cross-Origin-Embedder-Policy",
+      "Cross-Origin-Opener-Policy",
+      "Cache-Control"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:19"
+  },
+  "dns_scan": {
+    "dns_records": {
+      "A": [
+        "169.254.254.254"
+      ],
+      "MX": [
+        "10 mx3.feishu.cn.",
+        "5 mx2.feishu.cn.",
+        "1 mx1.feishu.cn."
+      ]
+    },
+    "spf_configured": 0,
+    "spf_record": null,
+    "dmarc_configured": 1,
+    "dmarc_policy": "reject",
+    "dkim_configured": 0,
+    "dkim_selectors_found": [],
+    "dnssec_enabled": 0,
+    "mx_count": 3,
+    "ns_count": 0,
+    "findings": [
+      "DMARC present (policy=reject)",
+      "Missing SPF \u2014 email spoofing risk",
+      "DKIM not detected on common selectors",
+      "DNSSEC not enabled \u2014 DNS spoofing risk"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:19"
+  },
+  "ssl_scan": {
+    "certificate": {
+      "subject_cn": "*.sgmw.com.cn",
+      "issuer_cn": "GlobalSign RSA OV SSL CA 2018",
+      "issuer_org": "GlobalSign nv-sa",
+      "valid_from": "2025-08-04T04:25:13+00:00",
+      "valid_until": "2026-09-05T04:25:12+00:00",
+      "days_until_expiry": 130,
+      "is_expired": false,
+      "is_self_signed": false,
+      "san": [
+        "*.sgmw.com.cn",
+        "sgmw.com.cn"
+      ],
+      "serial_number": "40603bfd62de8d241e88945",
+      "signature_algorithm": "sha256"
+    },
+    "protocol_negotiated": "TLSv1.3",
+    "cipher_suite": "TLS_AES_256_GCM_SHA384",
+    "cipher_bits": 256,
+    "tls_versions_supported": [
+      "TLSv1.3",
+      "TLSv1.2"
+    ],
+    "weaknesses": [],
+    "findings": [
+      "Certificate passes strict verification",
+      "Negotiated TLSv1.3 with cipher TLS_AES_256_GCM_SHA384",
+      "Server accepts: TLSv1.3, TLSv1.2",
+      "Certificate valid until 2026-09-05"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:19"
+  },
+  "attack_surface_scan": {
+    "subdomains": [],
+    "subdomain_count": 0,
+    "web_server": "OpenResty",
+    "technologies": [],
+    "cms_detected": [],
+    "robots_txt_present": 0,
+    "robots_txt_size": 0,
+    "security_txt_present": 0,
+    "powered_by": null,
+    "findings": [],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:19"
+  },
+  "dependencies_scan": {
+    "external_origins": [],
+    "external_origin_count": 0,
+    "js_libraries": [],
+    "cdns_used": [],
+    "tracking_domains": [],
+    "external_scripts_total": 0,
+    "external_scripts_with_sri": 0,
+    "missing_sri_count": 0,
+    "findings": [],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:19"
+  },
+  "errors_logged": []
+}

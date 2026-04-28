@@ -1,0 +1,95 @@
+{
+  "domain": "8463.uno",
+  "rank": 500007,
+  "scan_status": "completed",
+  "started_at": "2026-04-28 02:59:19",
+  "finished_at": "2026-04-28 02:59:19",
+  "duration_s": 15.713597100002517,
+  "headers_scan": {
+    "status": null,
+    "final_url": null,
+    "headers_found": {},
+    "headers_missing": [
+      "Content-Security-Policy",
+      "Strict-Transport-Security",
+      "X-Frame-Options",
+      "X-Content-Type-Options",
+      "Referrer-Policy",
+      "Permissions-Policy",
+      "Cross-Origin-Resource-Policy",
+      "Cross-Origin-Embedder-Policy",
+      "Cross-Origin-Opener-Policy",
+      "Cache-Control"
+    ],
+    "error": "ClientConnectorDNSError: Cannot connect to host 8463.uno:80 ssl:False [getaddrinfo failed]",
+    "scanned_at": "2026-04-28 02:59:19"
+  },
+  "dns_scan": {
+    "dns_records": {},
+    "spf_configured": 0,
+    "spf_record": null,
+    "dmarc_configured": 0,
+    "dmarc_policy": null,
+    "dkim_configured": 0,
+    "dkim_selectors_found": [],
+    "dnssec_enabled": 0,
+    "mx_count": 0,
+    "ns_count": 0,
+    "findings": [
+      "No A/AAAA records \u2014 domain not resolving"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:19"
+  },
+  "ssl_scan": {
+    "certificate": {
+      "subject_cn": null,
+      "issuer_cn": null,
+      "issuer_org": null,
+      "valid_from": null,
+      "valid_until": null,
+      "days_until_expiry": null,
+      "is_expired": false,
+      "is_self_signed": false,
+      "san": [],
+      "serial_number": null,
+      "signature_algorithm": null
+    },
+    "protocol_negotiated": null,
+    "cipher_suite": null,
+    "cipher_bits": null,
+    "tls_versions_supported": [],
+    "weaknesses": [],
+    "findings": [],
+    "error": "DNS resolution failed for 8463.uno",
+    "scanned_at": "2026-04-28 02:59:19"
+  },
+  "attack_surface_scan": {
+    "subdomains": [],
+    "subdomain_count": 0,
+    "web_server": null,
+    "technologies": [],
+    "cms_detected": [],
+    "robots_txt_present": 0,
+    "robots_txt_size": 0,
+    "security_txt_present": 0,
+    "powered_by": null,
+    "findings": [],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:19"
+  },
+  "dependencies_scan": {
+    "external_origins": [],
+    "external_origin_count": 0,
+    "js_libraries": [],
+    "cdns_used": [],
+    "tracking_domains": [],
+    "external_scripts_total": 0,
+    "external_scripts_with_sri": 0,
+    "missing_sri_count": 0,
+    "findings": [],
+    "error": "empty HTML",
+    "scanned_at": "2026-04-28 02:59:19"
+  },
+  "errors_logged": []
+}

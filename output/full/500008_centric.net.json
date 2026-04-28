@@ -1,0 +1,154 @@
+{
+  "domain": "centric.net",
+  "rank": 500008,
+  "scan_status": "completed",
+  "started_at": "2026-04-28 02:59:08",
+  "finished_at": "2026-04-28 02:59:08",
+  "duration_s": 3.4582735000003595,
+  "headers_scan": {
+    "status": 200,
+    "final_url": "https://centric.net/wordpress/",
+    "headers_found": {},
+    "headers_missing": [
+      "Content-Security-Policy",
+      "Strict-Transport-Security",
+      "X-Frame-Options",
+      "X-Content-Type-Options",
+      "Referrer-Policy",
+      "Permissions-Policy",
+      "Cross-Origin-Resource-Policy",
+      "Cross-Origin-Embedder-Policy",
+      "Cross-Origin-Opener-Policy",
+      "Cache-Control"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:08"
+  },
+  "dns_scan": {
+    "dns_records": {
+      "A": [
+        "69.51.66.2"
+      ],
+      "MX": [
+        "10 mail.centric.net."
+      ],
+      "NS": [
+        "ns1.centric.net.",
+        "ns.centric.net."
+      ],
+      "TXT": [
+        "\"v=spf1 mx a:mail.centric.net ip4:69.51.66.5 include:_spf.emfwd.name-services.com -all\""
+      ]
+    },
+    "spf_configured": 1,
+    "spf_record": "v=spf1 mx a:mail.centric.net ip4:69.51.66.5 include:_spf.emfwd.name-services.com -all",
+    "dmarc_configured": 1,
+    "dmarc_policy": "none",
+    "dkim_configured": 0,
+    "dkim_selectors_found": [],
+    "dnssec_enabled": 0,
+    "mx_count": 1,
+    "ns_count": 2,
+    "findings": [
+      "SPF record present",
+      "DMARC present (policy=none)",
+      "DKIM not detected on common selectors",
+      "DNSSEC not enabled \u2014 DNS spoofing risk"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:08"
+  },
+  "ssl_scan": {
+    "certificate": {
+      "subject_cn": "centric.net",
+      "issuer_cn": "R13",
+      "issuer_org": "Let's Encrypt",
+      "valid_from": "2026-03-20T14:11:43+00:00",
+      "valid_until": "2026-06-18T14:11:42+00:00",
+      "days_until_expiry": 51,
+      "is_expired": false,
+      "is_self_signed": false,
+      "san": [
+        "centric.net",
+        "www.centric.net"
+      ],
+      "serial_number": "6a157f5fbc75f77a9aed190c148db901c63",
+      "signature_algorithm": "sha256"
+    },
+    "protocol_negotiated": "TLSv1.3",
+    "cipher_suite": "TLS_AES_256_GCM_SHA384",
+    "cipher_bits": 256,
+    "tls_versions_supported": [
+      "TLSv1.3",
+      "TLSv1.2"
+    ],
+    "weaknesses": [],
+    "findings": [
+      "Certificate passes strict verification",
+      "Negotiated TLSv1.3 with cipher TLS_AES_256_GCM_SHA384",
+      "Server accepts: TLSv1.3, TLSv1.2",
+      "Certificate valid until 2026-06-18"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:08"
+  },
+  "attack_surface_scan": {
+    "subdomains": [
+      "admin.ipam.centric.net",
+      "centric.net",
+      "clientzone.centric.net",
+      "corp-status.centric.net",
+      "ipam.centric.net",
+      "iptracker.centric.net",
+      "libre.centric.net",
+      "maestro.centric.net",
+      "monitor.centric.net",
+      "protected.centric.net",
+      "radius.roam.centric.net",
+      "roam.centric.net",
+      "safe.centric.net",
+      "secure.centric.net",
+      "speedtest.centric.net",
+      "status.centric.net",
+      "webmail.ipam.centric.net",
+      "www.centric.net",
+      "www.ipam.centric.net"
+    ],
+    "subdomain_count": 19,
+    "web_server": "Apache",
+    "technologies": [],
+    "cms_detected": [
+      "WordPress"
+    ],
+    "robots_txt_present": 0,
+    "robots_txt_size": 0,
+    "security_txt_present": 0,
+    "powered_by": null,
+    "findings": [
+      "19 subdomain(s) found in CT logs",
+      "CMS detected: WordPress"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:08"
+  },
+  "dependencies_scan": {
+    "external_origins": [
+      "fonts.googleapis.com"
+    ],
+    "external_origin_count": 1,
+    "js_libraries": [],
+    "cdns_used": [
+      "Google Hosted"
+    ],
+    "tracking_domains": [],
+    "external_scripts_total": 0,
+    "external_scripts_with_sri": 0,
+    "missing_sri_count": 0,
+    "findings": [
+      "CDN(s) in use: Google Hosted"
+    ],
+    "error": null,
+    "scanned_at": "2026-04-28 02:59:08"
+  },
+  "errors_logged": []
+}

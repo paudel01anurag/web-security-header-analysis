@@ -1,0 +1,32 @@
+{
+  "n_domains": 10,
+  "vector_weights": {
+    "headers": 0.3,
+    "ssl": 0.25,
+    "dns": 0.2,
+    "deps": 0.15,
+    "attack": 0.1
+  },
+  "composite_risk": {
+    "mean": 44.85,
+    "median": 43.34,
+    "std": 16.58524444599275,
+    "min": 19.33,
+    "max": 85.5,
+    "q25": 38.94,
+    "q75": 47.0
+  },
+  "tier_distribution": {
+    "Basic": 5,
+    "Proactive": 3,
+    "Critical": 1,
+    "Elite": 1
+  },
+  "per_vector_means": {
+    "headers": 75.557,
+    "ssl": 10.0,
+    "dns": 78.0,
+    "deps": 9.3,
+    "attack": 26.9
+  }
+}
