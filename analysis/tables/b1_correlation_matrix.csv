@@ -1,0 +1,6 @@
+vector,score_headers,score_dns,score_ssl,score_deps,score_attack
+score_headers,1.0,0.211,0.388,0.368,0.162
+score_dns,0.211,1.0,0.329,0.194,-0.108
+score_ssl,0.388,0.329,1.0,0.644,0.217
+score_deps,0.368,0.194,0.644,1.0,0.218
+score_attack,0.162,-0.108,0.217,0.218,1.0

@@ -32,7 +32,33 @@ Thumbs.db
 .cache/
 
 # Runtime scan artifacts (generated)
-# results/ and output/full are intentionally tracked for academic review.
+# results/ and output/full are intentionally tracked for academic review,
+# EXCEPT for the raw SQLite database which is too large for GitHub (230 MB
+# at 100k domains, GitHub's per-file limit is 100 MB). It is regenerable
+# from `python -m core.scanner_engine` — see README for instructions. The
+# derived multi_vector_scored.csv, multi_vector_summary.json, and the full
+# analysis/ bundle are still tracked so reviewers see all the headline
+# numbers, figures, and tables without needing to rerun the scan.
+results/scan_results.db
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
 
 # Local virtual env variants
 .venv_wsl/
+
+# Results database: 231 MB, exceeds GitHub's 100 MB file limit.
+# Aggregates live in analysis/tables/ and results/multi_vector_scored.csv
+results/scan_results.db
+
+# Run logs
+logs/
+
+# Report build sources and working drafts (final PDF is published at repo root)
+final_report/
+academic_report/
+masters_report/
+masters_report_Paudel_ULL_May2026/
+Reference_Presentation.pptx
+Final Presentation/

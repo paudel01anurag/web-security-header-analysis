@@ -1,0 +1,17 @@
+issuer_org,cert_count,pct
+Let's Encrypt,41906,50.44
+Google Trust Services,23262,28.0
+Amazon,3428,4.13
+DigiCert Inc,3391,4.08
+Sectigo Limited,3318,3.99
+GlobalSign nv-sa,2036,2.45
+"GoDaddy.com, Inc.",1209,1.46
+ZeroSSL GmbH,443,0.53
+"Starfield Technologies, Inc.",344,0.41
+ZeroSSL,342,0.41
+"DigiCert, Inc.",172,0.21
+GoDaddy.com,168,0.2
+Asseco Data Systems S.A.,151,0.18
+"TrustAsia Technologies, Inc.",150,0.18
+GoGetSSL,133,0.16
+(All other CAs),2620,3.15

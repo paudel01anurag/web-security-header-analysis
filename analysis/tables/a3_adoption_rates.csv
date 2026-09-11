@@ -1,0 +1,15 @@
+control,category,present,pct
+Cross-Origin-Embedder-Policy,HTTP header,4644,4.6446037984938044
+Cross-Origin-Resource-Policy,HTTP header,4930,4.930640983327833
+DNSSEC,DNS/email auth,4934,4.934641503395442
+Permissions-Policy,HTTP header,9102,9.1031834138438
+Cross-Origin-Opener-Policy,HTTP header,14583,14.584896036484743
+Content-Security-Policy,HTTP header,16389,16.39113084701011
+Strict-Transport-Security,HTTP header,25754,25.757348455299187
+Referrer-Policy,HTTP header,26581,26.584455979277305
+DKIM,DNS/email auth,32376,32.38020942722554
+X-Content-Type-Options,HTTP header,36529,36.533749387420364
+X-Frame-Options,HTTP header,36846,36.85079060277836
+DMARC,DNS/email auth,41057,41.062338103953515
+Cache-Control,HTTP header,51121,51.127646594057225
+SPF,DNS/email auth,57710,57.717503275425805

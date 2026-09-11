@@ -1,0 +1,7 @@
+bucket,count,pct
+Expired,1012,1.01
+<7 days,217,0.22
+7-30 days,2307,2.31
+30-90 days,66708,66.72
+>90 days,12876,12.88
+No cert / TLS failed,16867,16.87

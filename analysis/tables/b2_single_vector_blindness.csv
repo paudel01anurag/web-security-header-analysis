@@ -1,0 +1,8 @@
+metric,value
+mean_gap,41.57440257233441
+median_gap,41.41
+p75_gap,50.5
+p95_gap,55.5
+max_gap,82.5
+sites_gap_gt_20,95096.0
+sites_gap_gt_40,53792.0

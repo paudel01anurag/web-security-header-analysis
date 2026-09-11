@@ -1,0 +1,16 @@
+web_server,count,pct
+Cloudflare,35333,45.61
+Nginx,18199,23.49
+Apache,11274,14.55
+LiteSpeed,2187,2.82
+IIS,1710,2.21
+OpenResty,1025,1.32
+Amazon S3,698,0.9
+Vercel,694,0.9
+ddos-guard,454,0.59
+hcdn,361,0.47
+Caddy,291,0.38
+Sucuri,244,0.31
+Akamai,235,0.3
+CloudFront,232,0.3
+Netlify,211,0.27
