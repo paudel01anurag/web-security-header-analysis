@@ -1,4 +1,4 @@
-# Findings: Security Posture of the Mid-Popularity Web
+# Findings: Multi-Vector Risk Analysis of Mid-Popularity Web Domains
 
 **Author:** Anurag Paudel
 **Data:** Tranco ranks 500,001 to 600,000, scanned 28 April to 2 May 2026

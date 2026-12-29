@@ -1,9 +1,8 @@
-# Security Posture of the Mid-Popularity Web
+# Multi-Vector Risk Analysis of Mid-Popularity Web Domains
 
 A passive security scan of **99,987 websites** across five areas: HTTP headers, DNS and
-email authentication, TLS, attack surface and third-party scripts. It began as my final
-project for the M.S. in Informatics (Cybersecurity) at the University of Louisiana at
-Lafayette, and I have revised the scoring and results since.
+email authentication, TLS, attack surface and third-party scripts. This is my final project
+for the M.S. in Informatics (Cybersecurity) at the University of Louisiana at Lafayette.
 
 **Question:** how secure are ordinary websites, and can one type of check tell you?
 
