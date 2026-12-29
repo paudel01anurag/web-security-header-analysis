@@ -201,7 +201,7 @@ def scan_dns(domain: str, timeout: int = DEFAULT_TIMEOUT) -> Dict:
         if dnssec_enabled:
             findings.append("DNSSEC enabled")
 
-        # Risk-style observations (informational; scoring lives in risk_scorer)
+        # Risk-style observations (informational; scoring lives in multi_vector_scorer)
         if spf_record is None:
             findings.append("Missing SPF — email spoofing risk")
         if dmarc_policy is None:

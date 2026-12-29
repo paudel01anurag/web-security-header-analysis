@@ -3,7 +3,7 @@ scan_attack_surf.py
 -------------------
 PASSIVE attack-surface assessment for a target domain.
 
-Per project_constitution.md, this module performs ONLY non-intrusive,
+Per METHODOLOGY.md, this module performs ONLY non-intrusive,
 read-only operations:
   * Subdomain enumeration via Certificate Transparency logs (crt.sh).
   * Fetch /robots.txt (a file every site publicly serves).

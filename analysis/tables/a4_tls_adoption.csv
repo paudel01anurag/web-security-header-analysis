@@ -1,4 +1,4 @@
 protocol,count,pct
-TLSv1.3,73379,73.39
-No TLS / failed,16867,16.87
-TLSv1.2,9741,9.74
+TLSv1.3,71893,85.57
+TLSv1.2,9572,11.39
+No TLS / failed,2549,3.03

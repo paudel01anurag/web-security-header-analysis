@@ -17,13 +17,11 @@ Outputs four figures + companion CSVs.
 from __future__ import annotations
 
 import json
-import sys
 from collections import Counter
 
 import matplotlib.pyplot as plt
 import pandas as pd
 
-sys.path.insert(0, "/mnt/d/ProjectFiles/analysis/scripts")
 from _common import PALETTE, connect_db, save_figure
 
 
@@ -42,6 +40,7 @@ def fig_c1_sri_coverage(conn) -> None:
           SUM(CASE WHEN external_scripts_total > 0
                     AND missing_sri_count = external_scripts_total THEN 1 ELSE 0 END) AS zero_sri
         FROM dependencies_scans
+        WHERE COALESCE(error, '') = ''   -- only pages whose HTML was retrieved
         """
     ).fetchone()
     total, no_scripts, full_sri, partial_sri, zero_sri = row
@@ -59,7 +58,7 @@ def fig_c1_sri_coverage(conn) -> None:
         ax.text(i, v + total * 0.005, f"{v:,}\n({100*v/total:.1f}%)",
                 ha="center", fontsize=10)
     ax.set_ylabel("Number of domains")
-    ax.set_title(f"How many of the {total:,} sites load external scripts?", pad=12)
+    ax.set_title(f"External scripts on {total:,} retrieved pages", pad=12)
     ax.set_ylim(0, max(values) * 1.18)
 
     ax = axes[1]
@@ -71,15 +70,15 @@ def fig_c1_sri_coverage(conn) -> None:
         pct_of_external = 100.0 * v / using_external
         ax.text(i, v + using_external * 0.01,
                 f"{v:,}\n({pct_of_external:.1f}%)", ha="center", fontsize=10)
-    ax.set_ylabel(f"Number of domains (of {using_external:,} that load external scripts)")
-    ax.set_title("Subresource Integrity (SRI) coverage among them", pad=12)
+    ax.set_ylabel(f"Domains (of {using_external:,} loading external scripts)")
+    ax.set_title("SRI coverage among pages that load them", pad=12)
     ax.set_ylim(0, using_external * 1.05)
 
     fig.suptitle("Supply-chain blind spot: external scripts vs SRI protection",
                  fontsize=14, fontweight="bold", y=1.02)
 
     table = pd.DataFrame({
-        "category": ["total_scanned", "no_external_scripts",
+        "category": ["pages_retrieved", "no_external_scripts",
                      "uses_external_scripts", "full_sri", "partial_sri", "zero_sri"],
         "count":    [total, no_scripts, using_external, full_sri, partial_sri, zero_sri],
     })

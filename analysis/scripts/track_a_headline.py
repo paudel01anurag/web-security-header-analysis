@@ -16,15 +16,18 @@ Each figure is written as PNG + PDF + companion CSV.
 from __future__ import annotations
 
 import json
-import sys
 
 import matplotlib.pyplot as plt
 import pandas as pd
 
-sys.path.insert(0, "/mnt/d/ProjectFiles/analysis/scripts")
 from _common import (
-    PALETTE, TIER_COLORS, TIER_ORDER,
-    connect_db, fmt_pct, load_scored, save_figure,
+    NOT_ASSESSED, PALETTE, TIER_COLORS, TIER_ORDER,
+    connect_db, count_not_assessed, load_scored, save_figure,
+)
+
+# Rates are measured over domains that returned an HTTP response.
+RESPONDED = (
+    "domain IN (SELECT domain FROM headers_scans WHERE COALESCE(error, '') = '')"
 )
 
 
@@ -38,7 +41,7 @@ def fig_a1_tier_distribution(df: pd.DataFrame) -> None:
         counts.values,
         colors=TIER_COLORS,
         labels=None,
-        autopct=lambda p: f"{p:.1f}%",
+        autopct=lambda p: f"{p:.1f}%" if p >= 5 else "",
         pctdistance=0.78,
         startangle=90,
         wedgeprops=dict(width=0.42, edgecolor="white", linewidth=2),
@@ -46,16 +49,19 @@ def fig_a1_tier_distribution(df: pd.DataFrame) -> None:
     for t in autotexts:
         t.set_color("white"); t.set_fontweight("bold"); t.set_fontsize(11)
 
-    ax.set_title(f"Security tier distribution (n = {total:,})", pad=20)
-    legend_labels = [f"{tier}  ({n:,})" for tier, n in zip(TIER_ORDER, counts.values)]
+    not_assessed = count_not_assessed()
+    ax.set_title(f"Security tier distribution (n = {total:,} that responded)", pad=20)
+    ax.text(0.5, -0.02, f"{not_assessed:,} more domains gave no HTTP response and were not assessed",
+            transform=ax.transAxes, ha="center", fontsize=10)
+    legend_labels = [f"{tier}  ({n:,}, {100.0 * n / total:.1f}%)" for tier, n in zip(TIER_ORDER, counts.values)]
     ax.legend(wedges, legend_labels, loc="center left",
               bbox_to_anchor=(1.0, 0.5), frameon=False, fontsize=11)
     ax.set_aspect("equal")
 
     table = pd.DataFrame({
-        "tier": TIER_ORDER,
-        "count": counts.values,
-        "pct":   [round(100.0 * n / total, 2) for n in counts.values],
+        "tier": TIER_ORDER + [NOT_ASSESSED],
+        "count": list(counts.values) + [not_assessed],
+        "pct_of_assessed": [round(100.0 * n / total, 2) for n in counts.values] + [None],
     })
     save_figure(fig, "a1_tier_distribution", data=table)
 
@@ -96,7 +102,7 @@ def fig_a2_risk_histogram(df: pd.DataFrame) -> None:
 def fig_a3_adoption_rates(conn) -> None:
     cur = conn.cursor()
 
-    headers_total = cur.execute("SELECT COUNT(*) FROM headers_scans").fetchone()[0]
+    headers_total = cur.execute(f"SELECT COUNT(*) FROM headers_scans WHERE {RESPONDED}").fetchone()[0]
     header_keys = [
         "Strict-Transport-Security", "Content-Security-Policy",
         "X-Frame-Options", "X-Content-Type-Options",
@@ -105,7 +111,7 @@ def fig_a3_adoption_rates(conn) -> None:
         "Cross-Origin-Embedder-Policy", "Cache-Control",
     ]
     header_counts = {k: 0 for k in header_keys}
-    for (hf,) in conn.execute("SELECT headers_found FROM headers_scans WHERE headers_found IS NOT NULL"):
+    for (hf,) in conn.execute(f"SELECT headers_found FROM headers_scans WHERE headers_found IS NOT NULL AND {RESPONDED}"):
         try:
             d = json.loads(hf)
             for k in header_keys:
@@ -116,7 +122,7 @@ def fig_a3_adoption_rates(conn) -> None:
 
     dns_row = cur.execute(
         "SELECT SUM(spf_configured), SUM(dmarc_configured), SUM(dkim_configured), "
-        "SUM(dnssec_enabled), COUNT(*) FROM dns_scans"
+        f"SUM(dnssec_enabled), COUNT(*) FROM dns_scans WHERE {RESPONDED}"
     ).fetchone()
     spf, dmarc, dkim, dnssec, dns_total = dns_row
 
@@ -138,9 +144,9 @@ def fig_a3_adoption_rates(conn) -> None:
         ax.text(pct + 0.7, i, f"{pct:.1f}%  ({n:,})",
                 va="center", ha="left", fontsize=9.5)
 
-    ax.set_xlabel("Adoption rate (% of scanned domains)")
+    ax.set_xlabel("Adoption rate (% of domains that responded)")
     ax.set_xlim(0, max(table["pct"].max() + 12, 70))
-    ax.set_title(f"Adoption of security controls across {dns_total:,} domains", pad=14)
+    ax.set_title(f"Adoption of security controls across {dns_total:,} responding domains", pad=14)
 
     handles = [
         plt.Rectangle((0,0), 1, 1, color=PALETTE["primary"]),
@@ -157,7 +163,7 @@ def fig_a4_tls_adoption(conn) -> None:
     rows = list(conn.execute(
         "SELECT CASE WHEN protocol_negotiated IS NULL OR protocol_negotiated = '' "
         "THEN 'No TLS / failed' ELSE protocol_negotiated END AS proto, "
-        "COUNT(*) FROM ssl_scans GROUP BY proto ORDER BY COUNT(*) DESC"
+        f"COUNT(*) FROM ssl_scans WHERE {RESPONDED} GROUP BY proto ORDER BY COUNT(*) DESC"
     ))
     table = pd.DataFrame(rows, columns=["protocol", "count"])
     total = table["count"].sum()
@@ -179,7 +185,7 @@ def fig_a4_tls_adoption(conn) -> None:
     for i, (n, p) in enumerate(zip(table["count"][::-1], table["pct"][::-1])):
         ax.text(n + total * 0.01, i, f"{n:,}  ({p}%)", va="center", fontsize=10)
 
-    ax.set_xlabel("Number of domains")
+    ax.set_xlabel("Number of domains that responded (the scanner offered TLS 1.2 and 1.3 only)")
     ax.set_xlim(0, table["count"].max() * 1.18)
     ax.set_title(f"TLS protocol negotiated on first handshake (n = {total:,})", pad=14)
     save_figure(fig, "a4_tls_adoption", data=table)

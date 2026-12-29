@@ -16,7 +16,7 @@ Usage:
     # Export every completed domain
     python core/export_json.py
 
-    # Export a small sample (e.g. for the pilot deliverable)
+    # Export a small sample
     python core/export_json.py --sample 25
 
     # Export specific domain(s)

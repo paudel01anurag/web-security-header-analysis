@@ -10,7 +10,7 @@ Scope: download the home page HTML once, then parse it locally for:
   * Tracking / analytics / advertising domains
   * Subresource Integrity (SRI) compliance on external scripts/styles
 
-No paid APIs, no remote CVE lookups (per project_constitution).
+No paid APIs, no remote CVE lookups (see METHODOLOGY.md).
 
 Returned schema (stable contract):
     {

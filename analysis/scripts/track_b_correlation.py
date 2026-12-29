@@ -16,13 +16,10 @@ Outputs three figures + companion CSVs.
 
 from __future__ import annotations
 
-import sys
-
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, "/mnt/d/ProjectFiles/analysis/scripts")
 from _common import PALETTE, load_scored, save_figure
 
 

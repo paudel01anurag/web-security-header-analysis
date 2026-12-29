@@ -4,17 +4,17 @@ multi_vector_scorer.py
 Composite risk scoring across the 5 scan vectors stored in
 results/scan_results.db.
 
-Scoring philosophy (CVSS-inspired, see project_constitution §4):
+Scoring philosophy (CVSS-inspired, see METHODOLOGY.md):
   * Each vector contributes a 0-100 risk score (higher = more risk).
   * Vector risks are combined into a weighted composite (0-100).
   * Industry-standard severity weights are applied per vector
     (e.g. missing CSP weighs more than missing Referrer-Policy).
-
-This complements (does NOT replace) the pilot's `risk_scorer.py`, which
-operates on the pilot CSV.
+  * A domain that returned no HTTP response cannot be assessed. It gets the
+    tier "Not assessed" and no scores, instead of counting as maximum risk.
 
 Outputs:
-    results/multi_vector_scored.csv   - one row per domain with all scores
+    results/multi_vector_scored.csv   - one row per domain with all scores (kept local)
+    results/scores_anonymised.csv     - the same scores without domain or rank
     results/multi_vector_summary.json - aggregate stats across the run
 
 Usage:
@@ -37,6 +37,7 @@ import pandas as pd
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_DB = os.path.join(PROJECT_ROOT, "results", "scan_results.db")
 DEFAULT_CSV_OUT = os.path.join(PROJECT_ROOT, "results", "multi_vector_scored.csv")
+DEFAULT_ANON_OUT = os.path.join(PROJECT_ROOT, "results", "scores_anonymised.csv")
 DEFAULT_SUMMARY_OUT = os.path.join(PROJECT_ROOT, "results", "multi_vector_summary.json")
 
 
@@ -56,7 +57,7 @@ VECTOR_WEIGHTS = {
 assert abs(sum(VECTOR_WEIGHTS.values()) - 1.0) < 1e-9
 
 
-# Header severity (mirrors pilot risk_scorer for compatibility)
+# Header severity
 HEADER_SEVERITY = {
     # Critical
     "Content-Security-Policy":      ("Critical", 2.0),
@@ -73,6 +74,14 @@ HEADER_SEVERITY = {
     "Cross-Origin-Opener-Policy":   ("Medium", 1.0),
 }
 HEADER_MAX_SCORE = sum(weight for _, weight in HEADER_SEVERITY.values())  # 14.5
+
+NOT_ASSESSED = "Not assessed"
+
+# scan_ssl.py writes "Strict verification failed: <reason>". When the reason
+# starts with "handshake failed", the second connection broke (a timeout or a
+# reset), which says nothing about the certificate, so it is not penalised.
+STRICT_FAILURE_PREFIX = "strict verification failed: "
+STRICT_CONNECTION_ERROR = STRICT_FAILURE_PREFIX + "handshake failed"
 
 
 def _safe_load(value: Any, default: Any) -> Any:
@@ -130,14 +139,15 @@ def score_ssl(row: Dict[str, Any]) -> float:
       * Cert expired:       +60
       * Cert expiring <30d: +20
       * Self-signed:        +40
-      * Weak TLS supported: +15 each (capped)
+      * Weak TLS supported: +15 each (capped at +30)
       * Weak cipher used:   +25
-      * Cert error:         +50 (handshake worked but parsing failed)
+      * Certificate fails strict verification: +25, on top of the above
+        (expired, self-signed, wrong hostname, untrusted issuer, weak key)
     """
     if row.get("error"):
         return 100.0
     cert = _safe_load(row.get("certificate"), {}) or {}
-    weaknesses = _safe_load(row.get("weaknesses"), []) or []
+    weaknesses = [w.lower() for w in _safe_load(row.get("weaknesses"), []) or []]
 
     risk = 0
     if cert.get("is_expired"):
@@ -146,10 +156,14 @@ def score_ssl(row: Dict[str, Any]) -> float:
         risk += 20
     if cert.get("is_self_signed"):
         risk += 40
-    risk += min(30, sum(15 for w in weaknesses if "weak TLS" in w.lower()))
-    if any("weak cipher" in w.lower() for w in weaknesses):
+    risk += min(30, sum(15 for w in weaknesses if "weak tls" in w))
+    if any("weak cipher" in w for w in weaknesses):
         risk += 25
-    if any("failed standard verification" in w.lower() for w in weaknesses):
+    if any(
+        w.startswith(STRICT_FAILURE_PREFIX)
+        and not w.startswith(STRICT_CONNECTION_ERROR)
+        for w in weaknesses
+    ):
         risk += 25
     return float(min(100, risk))
 
@@ -223,7 +237,18 @@ def assign_tier(composite: float) -> str:
     return "Critical"
 
 
+def is_assessed(headers_row: Dict[str, Any]) -> bool:
+    """True if the domain returned an HTTP response, whatever its status code."""
+    return not headers_row.get("error")
+
+
 # ─── Main pipeline ───────────────────────────────────────────────────────────
+
+SCORED_COLUMNS = [
+    "rank", "domain", "score_headers", "score_dns", "score_ssl", "score_deps",
+    "score_attack", "composite_risk", "security_gpa", "tier",
+]
+
 
 def score_database(db_path: str) -> pd.DataFrame:
     if not os.path.exists(db_path):
@@ -254,8 +279,14 @@ def score_database(db_path: str) -> pd.DataFrame:
 
     records: List[Dict[str, Any]] = []
     for domain in domains:
+        headers_row = headers.get(domain, {"error": "no headers row"})
+        if not is_assessed(headers_row):
+            records.append({
+                "rank": rank_lookup.get(domain), "domain": domain, "tier": NOT_ASSESSED,
+            })
+            continue
         per_vector = {
-            "headers": score_headers(headers.get(domain, {"error": "no headers row"})),
+            "headers": score_headers(headers_row),
             "dns":     score_dns(dns.get(domain, {"error": "no dns row"})),
             "ssl":     score_ssl(ssl.get(domain, {"error": "no ssl row"})),
             "deps":    score_deps(deps.get(domain, {"error": "no deps row"})),
@@ -276,14 +307,28 @@ def score_database(db_path: str) -> pd.DataFrame:
         })
 
     conn.close()
-    df = pd.DataFrame.from_records(records)
-    df.sort_values(by="composite_risk", ascending=False, inplace=True)
+    df = pd.DataFrame.from_records(records, columns=SCORED_COLUMNS)
+    # Highest risk first, domains without a score last, ties in rank order.
+    df = df.sort_values(by=["composite_risk", "rank"], ascending=[False, True])
     return df
 
 
+def anonymise(df: pd.DataFrame) -> pd.DataFrame:
+    """Drop everything that identifies a site. Rank goes too: it maps to a domain.
+
+    Rows are sorted by their scores so their order does not leak the rank either.
+    """
+    df = df.drop(columns=["domain", "rank"])
+    return df.sort_values(by=[c for c in df.columns if c != "tier"], ascending=False)
+
+
 def summarize(df: pd.DataFrame) -> Dict[str, Any]:
+    n_domains = int(len(df))
+    df = df[df["tier"] != NOT_ASSESSED]
     return {
-        "n_domains": int(len(df)),
+        "n_domains": n_domains,
+        "n_assessed": int(len(df)),
+        "n_not_assessed": n_domains - int(len(df)),
         "vector_weights": VECTOR_WEIGHTS,
         "composite_risk": {
             "mean":   float(df["composite_risk"].mean()),
@@ -305,6 +350,7 @@ def main():
     parser = argparse.ArgumentParser(description="Composite multi-vector risk scoring")
     parser.add_argument("--db", default=DEFAULT_DB)
     parser.add_argument("--csv-out", default=DEFAULT_CSV_OUT)
+    parser.add_argument("--anon-out", default=DEFAULT_ANON_OUT)
     parser.add_argument("--summary-out", default=DEFAULT_SUMMARY_OUT)
     args = parser.parse_args()
 
@@ -316,11 +362,13 @@ def main():
 
     os.makedirs(os.path.dirname(args.csv_out), exist_ok=True)
     df.to_csv(args.csv_out, index=False)
+    anonymise(df).to_csv(args.anon_out, index=False)
     summary = summarize(df)
     with open(args.summary_out, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
-    print(f"[OK] Scored {len(df)} domain(s)")
+    print(f"[OK] Scored {summary['n_assessed']} domain(s); "
+          f"{summary['n_not_assessed']} not assessed (no HTTP response)")
     print(f"[OK] Per-domain CSV : {args.csv_out}")
     print(f"[OK] Run summary    : {args.summary_out}\n")
     print("    Tier distribution:")

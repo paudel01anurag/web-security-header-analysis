@@ -15,13 +15,11 @@ Outputs three figures + companion CSVs.
 from __future__ import annotations
 
 import json
-import sys
 from collections import Counter
 
 import matplotlib.pyplot as plt
 import pandas as pd
 
-sys.path.insert(0, "/mnt/d/ProjectFiles/analysis/scripts")
 from _common import PALETTE, connect_db, save_figure
 
 
@@ -122,8 +120,7 @@ def fig_e3_cert_expiry(conn) -> None:
         else:        buckets[">90 days"]   += 1
 
     table = pd.DataFrame(
-        {"bucket": list(buckets.keys()) + ["No cert / TLS failed"],
-         "count":  list(buckets.values()) + [no_cert]}
+        {"bucket": list(buckets.keys()), "count": list(buckets.values())}
     )
     total = table["count"].sum()
     table["pct"] = (100.0 * table["count"] / total).round(2)
@@ -134,7 +131,6 @@ def fig_e3_cert_expiry(conn) -> None:
         "7-30 days":   PALETTE["at_risk"],
         "30-90 days":  PALETTE["proactive"],
         ">90 days":    PALETTE["elite"],
-        "No cert / TLS failed": PALETTE["muted"],
     }
     colors = [color_map.get(b, PALETTE["muted"]) for b in table["bucket"]]
 
@@ -148,7 +144,7 @@ def fig_e3_cert_expiry(conn) -> None:
 
     ax.set_ylabel("Number of domains")
     ax.set_ylim(0, max_v * 1.18)
-    ax.set_title(f"Certificate expiry urgency (n = {total:,})", pad=14)
+    ax.set_title(f"Certificate expiry urgency (n = {total:,} certificates, {no_cert:,} domains gave none)", pad=14)
     plt.setp(ax.get_xticklabels(), rotation=15, ha="right")
     save_figure(fig, "e3_cert_expiry", data=table)
 

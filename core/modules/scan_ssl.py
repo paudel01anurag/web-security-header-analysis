@@ -11,7 +11,7 @@ even against expired / self-signed / mismatched-name servers — and then parse
 the raw DER bytes with `cryptography` so we can still see and report the
 problems.
 
-Returned schema (stable contract for scanner_engine and risk_scorer):
+Returned schema (stable contract for scanner_engine and multi_vector_scorer):
     {
         "domain": str,
         "certificate": {

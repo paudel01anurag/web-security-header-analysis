@@ -1,6 +1,6 @@
 category,count
-total_scanned,99987
-no_external_scripts,64904
+pages_retrieved,83007
+no_external_scripts,47924
 uses_external_scripts,35083
 full_sri,315
 partial_sri,1731

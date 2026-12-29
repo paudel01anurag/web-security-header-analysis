@@ -24,7 +24,7 @@ import pandas as pd
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DB_PATH      = os.path.join(PROJECT_ROOT, "results", "scan_results.db")
-SCORED_CSV   = os.path.join(PROJECT_ROOT, "results", "multi_vector_scored.csv")
+SCORED_CSV   = os.path.join(PROJECT_ROOT, "results", "scores_anonymised.csv")
 FIG_DIR      = os.path.join(PROJECT_ROOT, "analysis", "figures")
 TBL_DIR      = os.path.join(PROJECT_ROOT, "analysis", "tables")
 
@@ -69,6 +69,7 @@ PALETTE = {
     "muted":      "#B7B7B7",  # subdued gray (long-tail)
 }
 
+NOT_ASSESSED = "Not assessed"
 TIER_ORDER = ["Elite", "Proactive", "Basic", "At Risk", "Critical"]
 TIER_COLORS = [
     PALETTE["elite"], PALETTE["proactive"], PALETTE["basic"],
@@ -81,10 +82,16 @@ def connect_db() -> sqlite3.Connection:
 
 
 def load_scored() -> pd.DataFrame:
+    """Scored domains only. Domains that returned no HTTP response are left out."""
     df = pd.read_csv(SCORED_CSV)
+    df = df[df["tier"] != NOT_ASSESSED].copy()
     # Stable categorical order for tier-based plots.
     df["tier"] = pd.Categorical(df["tier"], categories=TIER_ORDER, ordered=True)
     return df
+
+
+def count_not_assessed() -> int:
+    return int((pd.read_csv(SCORED_CSV, usecols=["tier"])["tier"] == NOT_ASSESSED).sum())
 
 
 def save_figure(fig: plt.Figure, name: str, data: Optional[pd.DataFrame] = None) -> None:
